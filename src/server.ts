@@ -22,8 +22,9 @@ export function createApp() {
   app.use("/tools", toolsRouter);
   app.use(publicRouter);
   app.use(apiRouter);
-  // "/" is the landing page (public/index.html); "/app" is the owner dashboard.
+  // "/" is the landing page (public/index.html), "/app" the owner dashboard, "/download" how to install it.
   app.get("/app", (_req, res) => res.sendFile("app.html", { root: publicDir }));
+  app.get("/download", (_req, res) => res.sendFile("download.html", { root: publicDir }));
   app.use(express.static(publicDir));
   app.get("/health", (_req, res) => res.json({ ok: true }));
 

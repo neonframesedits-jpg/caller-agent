@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get the Pickam app</title>
+<meta name="description" content="Download Pickam for iPhone, Android, Mac and Windows. Get new orders and customer callbacks from Ada as notifications.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#052e1b">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:title" content="Get the Pickam app">
+<meta property="og:description" content="Orders and callbacks from Ada, on your phone and computer.">
+<meta property="og:image" content="/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --night: #052e1b; --green: #0a7a3e; --lime: #c6f36d; --jollof: #f2611d; --cream: #f6f4ee; --paper: #fff; --ink: #0f1a14; --muted: #6b7770; --line: #ebe7dd;
+    --display: "Bricolage Grotesque", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.55 var(--body); color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+  a { color: inherit; }
+  .wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+  header { background: radial-gradient(900px 500px at 85% -10%, #10663a, transparent 60%), var(--night); color: #fff; padding: 22px 0 64px; }
+  nav { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 800 22px var(--display); text-decoration: none; color: #fff; }
+  .logo img { width: 34px; height: 34px; border-radius: 10px; }
+  .logo b { color: var(--lime); }
+  nav a.small { color: rgba(255,255,255,.8); text-decoration: none; font-weight: 500; font-size: 15px; }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; margin-top: 48px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .hero .art { display: none; } }
+  .hero h1 { font-size: clamp(38px, 7vw, 64px); }
+  .hero p { color: rgba(255,255,255,.75); font-size: 18px; margin: 16px 0 0; max-width: 40ch; }
+  .art { display: grid; place-items: center; }
+  .art img { width: min(260px, 80%); border-radius: 56px; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6); }
+  .card { background: var(--paper); color: var(--ink); border-radius: 24px; padding: 24px; box-shadow: 0 1px 2px rgba(15,26,20,.04), 0 12px 32px -16px rgba(15,26,20,.18); }
+  .primary { margin-top: 28px; max-width: 480px; }
+  .primary .device { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .primary .device span { font-size: 26px; }
+  .primary p { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 999px; border: 0; font: 600 16px var(--body);
+    cursor: pointer; text-decoration: none; width: 100%; margin-top: 18px; transition: transform .12s ease; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--jollof); color: #fff; box-shadow: 0 10px 30px -10px rgba(242,97,29,.7); }
+  .btn-dark { background: var(--night); color: #fff; }
+  .steps { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 8px 0 8px 36px; font-size: 15px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); color: var(--night); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .key { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 6px; border-radius: 6px; background: #f1eee6; border: 1px solid var(--line); font-weight: 600; font-size: 13px; vertical-align: 1px; }
+  main { padding: 56px 0 80px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+  .platform h3 { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+  .platform h3 { flex-wrap: wrap; row-gap: 6px; }
+  .platform h3 .emo { font-size: 24px; }
+  .platform.here { box-shadow: inset 0 0 0 2px var(--green), 0 12px 32px -16px rgba(15,26,20,.18); }
+  .tag { display: inline-block; font: 600 12px var(--body); letter-spacing: 0; white-space: nowrap; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e4f2e9; color: var(--green); margin-left: auto; }
+  .muted { color: var(--muted); }
+  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 56px; }
+  .why div { padding: 4px; }
+  .why b { display: block; font-family: var(--display); font-size: 18px; margin-bottom: 4px; }
+  .warn { background: #fff1e8; border: 1px solid #fbd0b8; color: #8a3a10; border-radius: 16px; padding: 14px 16px; font-size: 15px; margin-top: 16px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav><a class="logo" href="/"><img src="/icons/icon-192.png" alt=""><span><b>Pick</b>am</span></a><a class="small" href="/app">Open in browser →</a></nav>
+    <div class="hero">
+      <div>
+        <h1>Get the Pickam app</h1>
+        <p>New orders, addresses and customers waiting for your callback pop up as notifications, on your phone and your computer.</p>
+        <div class="card primary" id="primary"></div>
+      </div>
+      <div class="art"><img src="/icons/icon-512.png" alt="Pickam app icon"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h2>Every device</h2>
+    <p class="muted" style="margin-top:6px">Free, small, and no app store needed. It installs straight from this page.</p>
+    <div class="grid">
+      <div class="card platform" id="p-ios"><h3><span class="emo">🍎</span> iPhone & iPad</h3>
+        <ol class="steps"><li>Open this page in <b>Safari</b></li><li>Tap <b>Share</b> <span class="key">⬆︎</span> at the bottom</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open Pickam from your home screen and turn on alerts</li></ol></div>
+      <div class="card platform" id="p-android"><h3><span class="emo">🤖</span> Android</h3>
+        <ol class="steps"><li>Open this page in <b>Chrome</b></li><li>Tap <b>Install app</b> above, or tap <span class="key">⋮</span> → <b>Install app</b></li><li>Open Pickam from your home screen and turn on alerts</li></ol></div>
+      <div class="card platform" id="p-mac"><h3><span class="emo">💻</span> Mac</h3>
+        <ol class="steps"><li><b>Chrome or Edge:</b> click <b>Install app</b> above, or the install icon <span class="key">⊕</span> in the address bar</li><li><b>Safari:</b> menu <b>File</b> → <b>Add to Dock</b></li><li>Pickam opens in its own window, in your Dock</li></ol></div>
+      <div class="card platform" id="p-windows"><h3><span class="emo">🪟</span> Windows</h3>
+        <ol class="steps"><li>Open this page in <b>Edge</b> or <b>Chrome</b></li><li>Click <b>Install app</b> above, or the install icon <span class="key">⊕</span> in the address bar</li><li>Pickam appears in your Start menu and taskbar</li></ol></div>
+    </div>
+    <div class="why">
+      <div><b>🔔 Instant alerts</b><span class="muted">Orders and urgent callbacks pop up even when the app is closed.</span></div>
+      <div><b>⚡ Tiny and fast</b><span class="muted">Under 1 MB. Always up to date, with nothing to update by hand.</span></div>
+      <div><b>🔒 Same account everywhere</b><span class="muted">Log in on your phone and laptop and see the same orders.</span></div>
+    </div>
+  </div>
+</main>
+<footer>Pickam · Made in Lagos 🇳🇬 · <a href="/">Home</a></footer>
+
+<script>
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const isWindows = /Windows/.test(ua);
+const isMac = !isIOS && /Macintosh|Mac OS X/.test(ua);
+const inApp = /TikTok|musical_ly|Bytedance|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
+const isSafari = /Safari/.test(ua) && !/Chrome|CriOS|FxiOS|EdgiOS|Edg\//.test(ua);
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const device = isIOS ? "ios" : isAndroid ? "android" : isMac ? "mac" : isWindows ? "windows" : "other";
+const names = { ios: ["🍎", "iPhone or iPad"], android: ["🤖", "Android"], mac: ["💻", "Mac"], windows: ["🪟", "Windows"], other: ["💻", "your computer"] };
+let installEvent = null;
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+document.getElementById("p-" + device)?.classList.add("here");
+document.querySelector(`#p-${device} h3`)?.insertAdjacentHTML("beforeend", `<span class="tag">This device</span>`);
+
+function renderPrimary() {
+  const [emoji, name] = names[device];
+  const head = `<div class="device"><span>${emoji}</span> Pickam for ${name}</div>`;
+  const el = document.getElementById("primary");
+  if (installed) {
+    el.innerHTML = `${head}<p>Pickam is already installed on this device.</p><a class="btn btn-primary" href="/app">Open Pickam</a>`;
+  } else if (inApp) {
+    el.innerHTML = `${head}<div class="warn"><b>You're inside the TikTok, Instagram or WhatsApp app.</b> Tap <b>⋯</b> at the top right and choose <b>Open in browser</b>${isIOS ? " (Safari)" : ""}, then install from there.</div>
+      <button class="btn btn-dark" id="copy">Copy this page's link</button>`;
+    document.getElementById("copy").onclick = async (e) => { try { await navigator.clipboard.writeText(location.href); e.target.textContent = "Copied ✓ Paste it in your browser"; } catch { prompt("Copy this link:", location.href); } };
+  } else if (installEvent) {
+    el.innerHTML = `${head}<p>One tap, free, and under 1 MB.</p><button class="btn btn-primary" id="install">⬇️ Install Pickam</button>`;
+    document.getElementById("install").onclick = async () => {
+      installEvent.prompt();
+      const { outcome } = await installEvent.userChoice.catch(() => ({}));
+      installEvent = null;
+      if (outcome === "accepted") el.innerHTML = `${head}<p>Installed! 🎉 Open Pickam from your ${isAndroid ? "home screen" : "apps"}.</p><a class="btn btn-primary" href="/app">Open Pickam</a>`;
+      else renderPrimary();
+    };
+  } else if (isIOS) {
+    el.innerHTML = `${head}${isSafari ? "" : `<div class="warn">Open this page in <b>Safari</b> to install. Other browsers on iPhone can't add apps to the home screen reliably.</div>`}
+      <ol class="steps"><li>Tap <b>Share</b> <span class="key">⬆︎</span> at the bottom of Safari</li><li>Scroll and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b>. Pickam is now on your home screen</li></ol>`;
+  } else if (isMac && isSafari) {
+    el.innerHTML = `${head}<ol class="steps"><li>In the menu bar, click <b>File</b></li><li>Click <b>Add to Dock</b>, then <b>Add</b></li></ol>`;
+  } else {
+    el.innerHTML = `${head}<p>${isAndroid ? "Tap ⋮ in Chrome, then <b>Install app</b>." : "Click the install icon ⊕ at the right of the address bar, then <b>Install</b>."} Use ${isAndroid ? "Chrome" : "Chrome or Edge"} if you don't see it.</p>
+      <a class="btn btn-dark" href="/app">Or open Pickam in the browser</a>`;
+  }
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; renderPrimary(); });
+addEventListener("appinstalled", () => { installEvent = null; renderPrimary(); });
+renderPrimary();
+</script>
+</body>
+</html>

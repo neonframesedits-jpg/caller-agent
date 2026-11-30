@@ -18,6 +18,9 @@ test("landing page at /, dashboard at /app", async () => {
   assert.match(landing, /Ada picks am/);
   const app = await (await fetch(`${base}/app`)).text();
   assert.match(app, /Pickam Dashboard/);
+  const download = await (await fetch(`${base}/download`)).text();
+  assert.match(download, /Get the Pickam app/);
+  assert.match(landing, /href="\/download"/);
 });
 
 test("waitlist: join, keeps first spot on repeat, tracks source and referrals", async () => {
