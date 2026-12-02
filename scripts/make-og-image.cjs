@@ -14,7 +14,7 @@ const html = `<!doctype html><html><head><link href="https://fonts.googleapis.co
   p { font-size:30px; margin:0; color:rgba(255,255,255,.8); }
   .tag { position:absolute; right:80px; top:72px; background:#f2611d; padding:12px 22px; border-radius:999px; font-weight:600; font-size:24px; }
 </style></head><body><div class="wrap"><div class="logo"><b>Pick</b>am</div><div class="tag">🇳🇬 Early access open</div>
-<h1>Your customers call.<br><em>Ada picks am.</em></h1><p>The AI receptionist for Nigerian businesses.</p></div></body></html>`;
+<h1>Your customers WhatsApp.<br><em>Ada picks am.</em></h1><p>The AI that answers your WhatsApp orders, 24/7.</p></div></body></html>`;
 
 (async () => {
   const browser = await chromium.launch();

@@ -120,7 +120,12 @@ export async function setupPayout(b: db.Business, bankCode: string, accountNumbe
 export const canSendPaymentLinks = (b: db.Business) => b.settings.paymentLinks && !!b.paystackSubaccount && paystack.paystackConfigured();
 
 /** Create a Paystack link for an order and text it to the customer. */
-export async function sendOrderPaymentLink(b: db.Business, order: { id: number; totalNaira: number }, customerPhone: string): Promise<string> {
+export async function sendOrderPaymentLink(
+  b: db.Business,
+  order: { id: number; totalNaira: number },
+  customerPhone: string,
+  opts: { sms: boolean } = { sms: true },
+): Promise<string> {
   const reference = newReference("order");
   db.createPayment({ reference, business_id: b.id, purpose: "order", amount_naira: order.totalNaira, meta: { order_id: order.id } });
   const tx = await paystack.initializeTransaction({
@@ -131,6 +136,6 @@ export async function sendOrderPaymentLink(b: db.Business, order: { id: number; 
     metadata: { business_id: b.id, purpose: "order", order_id: order.id },
   });
   db.setOrderPayment(order.id, { payment_status: "link_sent", payment_link: tx.authorization_url });
-  await sendSms(customerPhone, `${b.name}: pay ${formatNaira(order.totalNaira)} for order #${order.id} here: ${tx.authorization_url}`);
+  if (opts.sms) await sendSms(customerPhone, `${b.name}: pay ${formatNaira(order.totalNaira)} for order #${order.id} here: ${tx.authorization_url}`);
   return tx.authorization_url;
 }

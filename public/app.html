@@ -266,6 +266,9 @@ const ICONS = {
   sparkle: '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>',
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
   wallet: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.9 7.6-4.3M8.2 13.1l7.6 4.3"/>',
 };
 const icon = (name, extra = "") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${ICONS[name]}</svg>`;
 
@@ -278,7 +281,7 @@ const NAV = [
 ];
 const MORE = [
   { id: "faqs", label: "What Ada knows", desc: "Answers to customers' questions", icon: "book" },
-  { id: "number", label: "Connect your number", desc: "Choose which calls Ada answers", icon: "link" },
+  { id: "number", label: "Your WhatsApp line", desc: "Share your order line and QR code", icon: "chat" },
   { id: "plan", label: "Plan & payments", desc: "Minutes, wallet, getting paid", icon: "card" },
   { id: "settings", label: "Settings", desc: "Ada's voice, alerts, quiet hours", icon: "settings" },
 ];
@@ -468,6 +471,47 @@ function forwardingCard() {
     </div></div>`;
 }
 
+// ---- WhatsApp order line (WhatsApp mode) ----
+const isWhatsApp = () => (state.business?.settings.channel || "whatsapp") === "whatsapp";
+const waLive = () => isWhatsApp() && !!state.whatsapp?.number;
+const waChatLink = (phone, text) => `https://wa.me/${String(phone).replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+async function requestLine(btn) {
+  await busy(btn, () => api("/api/whatsapp/request", { method: "POST" }));
+  await loadBusiness(); render();
+}
+async function shareLine(btn) {
+  const b = state.business, link = state.whatsapp.link;
+  const text = `Order from ${b.name} on WhatsApp, 24/7 💬📞`;
+  if (navigator.share) { try { await navigator.share({ title: b.name, text, url: link }); return; } catch { return; } }
+  try { await navigator.clipboard.writeText(`${text} ${link}`); btn.innerHTML = `${icon("check")} Link copied`; } catch { prompt("Copy your link:", link); }
+}
+function whatsappCard() {
+  const w = state.whatsapp || {}, b = state.business, ada = esc(b.settings.agentName);
+  if (!w.number && !w.requested) return `<div class="card center stack"><div class="empty" style="padding:12px 0 0"><div class="bubble">${icon("chat")}</div><h3>Get your WhatsApp order line</h3>
+    <p class="muted">A WhatsApp number where ${ada} answers your customers' chats, voice notes and calls, 24/7.</p></div>
+    <button class="btn btn-primary btn-block" onclick="requestLine(this)">Get my WhatsApp line</button></div>`;
+  if (!w.number) return `<div class="card center stack"><div class="empty" style="padding:12px 0 0"><div class="bubble">${icon("clock")}</div><h3>We're setting up your line</h3>
+    <p class="muted">Your WhatsApp order line is usually ready within 24 hours. You'll get a notification as soon as ${ada} is live.</p></div></div>`;
+  const qr = `/api/whatsapp/qr.svg?token=${encodeURIComponent(token)}`;
+  return `<div class="stack-lg">
+    <div class="card hero center stack">
+      <p class="muted small">Your WhatsApp order line</p>
+      <div style="font:800 clamp(24px,8vw,34px) var(--display);letter-spacing:-.01em">${esc(w.number)}</div>
+      <p class="muted small">Customers chat, send voice notes or call this number on WhatsApp. ${ada} answers, 24/7.</p>
+      <a class="btn btn-block" style="background:#25d366;color:#04170c" href="${esc(w.link)}" target="_blank" rel="noopener">${icon("chat")} Try it: message ${ada}</a>
+    </div>
+    <div class="card stack">
+      <h3>Share it everywhere</h3>
+      <p class="muted small">Put it in your Instagram and TikTok bio, WhatsApp status, flyers and on your shop door.</p>
+      <div class="code-box" style="padding:18px"><img src="${qr}" alt="QR code for your WhatsApp order line" style="width:min(220px,70%);border-radius:12px;background:#fff"></div>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="shareLine(this)">${icon("share")} Share link</button>
+        <a class="btn btn-secondary" href="${qr}" download="${esc(b.name || "pickam")}-whatsapp-qr.svg">${icon("download")} Save QR code</a>
+      </div>
+      <p class="small muted center">${esc(w.link.split("?")[0].replace("https://", ""))}</p>
+    </div></div>`;
+}
+
 // ---- Startup ----
 async function loadBusiness() { state = await api("/api/business"); return state; }
 async function start() {
@@ -517,7 +561,7 @@ async function wizard(step) {
       <h1>Tell us about your business</h1><p class="muted">Ada uses this to answer your customers.</p></div>
       <div class="card form" style="margin-top:24px">
         <label class="field"><span>Business name</span><input id="wName" value="${esc(b.name)}" placeholder="Mama Tee's Kitchen"></label>
-        ${b.ownerPhone ? "" : `<label class="field"><span>Business phone number (the one customers call)</span><div class="phone-input"><span>🇳🇬 +234</span><input id="wPhone" type="tel" inputmode="tel" placeholder="803 123 4567"></div></label>`}
+        ${b.ownerPhone || isWhatsApp() ? "" : `<label class="field"><span>Business phone number (the one customers call)</span><div class="phone-input"><span>🇳🇬 +234</span><input id="wPhone" type="tel" inputmode="tel" placeholder="803 123 4567"></div></label>`}
         <label class="field"><span>What do you sell?</span><select id="wCat">${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}" ${k === current ? "selected" : ""}>${c.emoji} ${c.label}</option>`).join("")}</select></label>
         <div class="grid-2">
           <label class="field"><span>Your name</span><input id="wOwner" value="${esc(b.ownerName)}" placeholder="Titilayo"></label>
@@ -535,6 +579,9 @@ async function wizard(step) {
       <h2 style="margin:28px 4px 12px">Common questions</h2>
       <div class="card form">${cat.questions.map((q, i) => `<label class="field"><span>${esc(q)}</span><input id="wq${i}" data-q="${esc(q)}" placeholder="Your answer"></label>`).join("")}</div>
       <button class="btn btn-primary btn-block" style="margin-top:20px" onclick="wizardSave2(this, ${cat.questions.length})">Continue</button>`;
+  } else if (isWhatsApp()) {
+    w.innerHTML = `${top(3)}<div class="stack"><h1>Your WhatsApp order line</h1><p class="muted">You'll get a WhatsApp number where Ada answers your customers' <b>chats, voice notes and calls</b>, 24/7. Your personal WhatsApp stays yours.</p></div>
+      <div id="wNum" style="margin-top:24px"><button class="btn btn-primary btn-block" onclick="wizardFinish(this)">Get my WhatsApp line</button></div>`;
   } else {
     w.innerHTML = `${top(3)}<div class="stack"><h1>Connect your number</h1><p class="muted">Customers keep calling <b>your own number</b>. Dial one short code, and the calls you can't pick go to Ada.</p></div>
       <div id="wNum" style="margin-top:24px"><button class="btn btn-primary btn-block" onclick="wizardFinish(this)">Set up my line</button></div>`;
@@ -563,7 +610,7 @@ async function wizardFinish(btn) {
   try {
     await busy(btn, () => api("/api/onboarding/complete", { method: "POST", quiet: true }));
     await loadBusiness();
-    $("wNum").innerHTML = forwardingCard() + done;
+    $("wNum").innerHTML = (isWhatsApp() ? whatsappCard() : forwardingCard()) + done;
   } catch (e) {
     $("wNum").innerHTML = `<div class="card stack"><h3>Almost there</h3><p class="muted">${esc(e.message)}</p></div>` + done;
   }
@@ -572,7 +619,10 @@ async function wizardFinish(btn) {
 // ---- Views ----
 function setupSteps() {
   const steps = [
-    { done: fwdDone(), title: "Connect your number", text: "So Ada answers your customers.", action: `<button class="btn btn-sm btn-primary" onclick="go('number')">Set up</button>` },
+    isWhatsApp()
+      ? { done: waLive(), title: state.whatsapp?.requested ? "WhatsApp line on its way" : "Get your WhatsApp line", text: state.whatsapp?.requested ? "We'll notify you when Ada is live (usually within 24 hours)." : "Where Ada answers your customers.",
+          action: state.whatsapp?.requested ? "" : `<button class="btn btn-sm btn-primary" onclick="go('number')">Get it</button>` }
+      : { done: fwdDone(), title: "Connect your number", text: "So Ada answers your customers.", action: `<button class="btn btn-sm btn-primary" onclick="go('number')">Set up</button>` },
   ];
   if (!isStandalone()) steps.push({ done: false, title: "Install the Pickam app",
     text: installEvent ? "Get Pickam on your home screen." : isIOS ? "Tap Share ⬆️ in Safari, then Add to Home Screen." : "Open your browser menu ⋮, then Install app.",
@@ -596,12 +646,14 @@ function callbackCard(e) {
       ${overdue ? `<span class="badge red">Overdue</span>` : e.urgency === "urgent" ? `<span class="badge red">Urgent</span>` : `<span class="badge amber">By ${due}</span>`}</div>
     <p class="cb-q">“${esc(e.question)}”</p>
     ${e.summary ? `<p class="small muted">${esc(e.summary)}</p>` : ""}
-    <label class="field" style="margin-top:14px"><textarea id="ans${e.id}" placeholder="Type your answer. ${ada} can call them back with it." style="min-height:72px"></textarea></label>
-    <div class="toggle-row"><span class="small">${ada} calls them back with my answer</span><label class="switch"><input type="checkbox" id="cb${e.id}" ${state.business.settings.aiCallsBack ? "checked" : ""}><span></span></label></div>
+    <label class="field" style="margin-top:14px"><textarea id="ans${e.id}" placeholder="${isWhatsApp() ? "Type your answer. You'll send it to them on WhatsApp." : `Type your answer. ${ada} can call them back with it.`}" style="min-height:72px"></textarea></label>
+    ${isWhatsApp() ? "" : `<div class="toggle-row"><span class="small">${ada} calls them back with my answer</span><label class="switch"><input type="checkbox" id="cb${e.id}" ${state.business.settings.aiCallsBack ? "checked" : ""}><span></span></label></div>`}
     <div class="toggle-row" style="padding-top:0"><span class="small">Save so ${ada} knows next time</span><label class="switch"><input type="checkbox" id="save${e.id}" checked><span></span></label></div>
     <div class="actions">
       ${e.customer_phone ? `<a class="btn btn-secondary" href="tel:${esc(e.customer_phone)}" onclick="escUpdate(null, ${e.id}, 'acknowledged', true)">${icon("calls")} Call</a>` : ""}
-      <button class="btn btn-primary" onclick="escUpdate(this, ${e.id}, 'resolved')">Send answer</button>
+      ${isWhatsApp() && e.customer_phone
+        ? `<button class="btn btn-primary" style="background:#25d366;color:#04170c" onclick="replyOnWhatsApp(this, ${e.id}, '${esc(e.customer_phone)}')">${icon("chat")} Reply on WhatsApp</button>`
+        : `<button class="btn btn-primary" onclick="escUpdate(this, ${e.id}, 'resolved')">Send answer</button>`}
     </div></div>`;
 }
 
@@ -613,13 +665,15 @@ const VIEWS = {
     const todayCalls = calls.filter((c) => isToday(c.created_at)).length;
     const todayOrders = orders.filter((o) => isToday(o.created_at) && o.status !== "cancelled");
     const revenue = todayOrders.reduce((s, o) => s + o.total_naira, 0);
-    const b = state.business, ada = esc(b.settings.agentName), live = !!state.forwarding && fwdDone();
+    const b = state.business, ada = esc(b.settings.agentName), live = isWhatsApp() ? waLive() : !!state.forwarding && fwdDone();
     const hour = new Date().getHours(), hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
     const resolved = items.filter((e) => e.status === "resolved").slice(0, 5);
     return `<div class="page-head"><p class="muted">${hello}${b.ownerName ? `, ${esc(b.ownerName.split(" ")[0])}` : ""}</p><h1>${esc(b.name)}</h1></div>
       <div class="card hero">
-        <div class="row"><span class="status-dot ${live ? "" : "off"}"></span><b>${live ? `${ada} is answering your calls` : `${ada} isn't connected yet`}</b></div>
-        <p class="small muted" style="margin-top:4px">${live ? (b.settings.answerMode === "all" ? "Every call goes to " + ada + "." : "Calls you miss go to " + ada + ".") : "Connect your number to start."}</p>
+        <div class="row"><span class="status-dot ${live ? "" : "off"}"></span><b>${live ? (isWhatsApp() ? `${ada} is answering on WhatsApp` : `${ada} is answering your calls`) : `${ada} isn't live yet`}</b></div>
+        <p class="small muted" style="margin-top:4px">${isWhatsApp()
+          ? (live ? `Chats, voice notes and calls to ${esc(state.whatsapp.number)}.` : state.whatsapp?.requested ? "Your WhatsApp line is being set up." : "Get your WhatsApp line to start.")
+          : (live ? (b.settings.answerMode === "all" ? "Every call goes to " + ada + "." : "Calls you miss go to " + ada + ".") : "Connect your number to start.")}</p>
         <div class="stats"><div class="stat"><b>${todayCalls}</b><span>Calls today</span></div><div class="stat"><b>${todayOrders.length}</b><span>Orders today</span></div><div class="stat"><b>${naira(revenue)}</b><span>Sales today</span></div></div>
       </div>
       <div style="height:16px"></div>${setupSteps()}
@@ -682,7 +736,9 @@ const VIEWS = {
       : empty("book", "Nothing yet", "Add answers to questions customers always ask."));
   },
   async number() {
-    return pageHead("Connect your number", "Customers keep calling your own number. Calls you choose go to Ada.", true) + forwardingCard();
+    return isWhatsApp()
+      ? pageHead("Your WhatsApp line", "Where customers order, 24/7.", true) + whatsappCard()
+      : pageHead("Connect your number", "Customers keep calling your own number. Calls you choose go to Ada.", true) + forwardingCard();
   },
   async plan() {
     await loadBusiness();
@@ -734,6 +790,7 @@ const VIEWS = {
       </div></div>
       <div class="group"><h2>${esc(s.agentName)}, your receptionist</h2><div class="card form">
         <div class="grid-2">${f("agentName", "Name", s.agentName)}<label class="field"><span>Language</span><select id="languageStyle"><option value="pidgin" ${s.languageStyle === "pidgin" ? "selected" : ""}>English + Pidgin</option><option value="english" ${s.languageStyle === "english" ? "selected" : ""}>English only</option></select></label></div>
+        <label class="field"><span>How customers reach ${esc(s.agentName)}</span><select id="channel"><option value="whatsapp" ${s.channel !== "phone" ? "selected" : ""}>WhatsApp: chats, voice notes and calls (recommended)</option><option value="phone" ${s.channel === "phone" ? "selected" : ""}>Phone calls forwarded from my number</option></select></label>
         ${f("greeting", "Greeting", s.greeting, b.greetingPreview)}
         <label class="field"><span>Rules ${esc(s.agentName)} must follow</span><textarea id="extraRules" placeholder="Never give discounts. Don't promise delivery before 11am.">${esc(s.extraRules)}</textarea></label>
       </div></div>
@@ -799,11 +856,21 @@ async function showCall(id) {
 async function escUpdate(btn, id, status, silent) {
   const ownerAnswer = $("ans" + id)?.value.trim();
   if (status === "resolved" && !ownerAnswer) return toast("Type your answer first");
-  const r = await busy(btn, () => api(`/api/escalations/${id}`, { method: "PATCH", body: { status, ownerAnswer: ownerAnswer || undefined, saveAsFaq: status === "resolved" && checked("save" + id), callBack: status === "resolved" && checked("cb" + id) } }));
+  const r = await busy(btn, () => api(`/api/escalations/${id}`, { method: "PATCH", body: { status, ownerAnswer: ownerAnswer || undefined, saveAsFaq: status === "resolved" && checked("save" + id), callBack: status === "resolved" && !!$("cb" + id)?.checked } }));
   const ada = state.business.settings.agentName;
   const msg = { calling: `${ada} is calling them now`, no_number: "Saved. There's no number to call back on.", not_set_up: "Saved. Connect your number so Ada can call back.", failed: "Couldn't call, so your answer was sent by SMS" };
   if (!silent) toast(msg[r.callback] || "Saved");
   ackRing(); render();
+}
+/** Save the answer (so Ada learns it) and open WhatsApp with the answer ready to send to the customer. */
+async function replyOnWhatsApp(btn, id, phone) {
+  const answer = $("ans" + id)?.value.trim();
+  if (!answer) return toast("Type your answer first");
+  // Open the window first so phone browsers don't block it as a pop-up.
+  const win = window.open(waChatLink(phone, `Hello, this is ${state.business.ownerName || state.business.name}. ${answer}`), "_blank");
+  await escUpdate(btn, id, "resolved", true);
+  if (!win) location.href = waChatLink(phone, answer);
+  toast("Saved. Send the message in WhatsApp.");
 }
 async function orderStatus(id, status) { await api(`/api/orders/${id}`, { method: "PATCH", body: { status } }); render(); }
 async function addProduct(btn) {
@@ -830,7 +897,7 @@ async function connectBank(btn) {
 async function saveSettings(btn) {
   const profile = Object.fromEntries(["name", "category", "location", "openingHours", "ownerName", "description", "deliveryInfo"].map((k) => [k, val(k)]));
   const settings = {
-    agentName: val("agentName"), greeting: val("greeting"), languageStyle: val("languageStyle"), takeOrders: checked("takeOrders"), paymentLinks: checked("paymentLinks"),
+    agentName: val("agentName"), greeting: val("greeting"), languageStyle: val("languageStyle"), channel: val("channel"), takeOrders: checked("takeOrders"), paymentLinks: checked("paymentLinks"),
     paymentInstructions: val("paymentInstructions"), extraRules: val("extraRules"), callbackMinutes: Number(val("callbackMinutes")),
     alerts: { urgent: val("al_urgent"), normal: val("al_normal"), low: val("al_low") }, whatsappAlerts: checked("whatsappAlerts"), smsAlerts: checked("smsAlerts"), emailAlerts: checked("emailAlerts"),
     aiCallsBack: checked("aiCallsBack"), apologySms: checked("apologySms"),

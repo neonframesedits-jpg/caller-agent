@@ -25,6 +25,7 @@ Nigerian number (SIP trunk) ──► ElevenLabs Agent (voice + LLM)
 ```
 
 **New here? Start with these guides:**
+- [`docs/WHATSAPP.md`](docs/WHATSAPP.md): how businesses go live on WhatsApp (Ada answers chats, voice notes and WhatsApp calls).
 - [`docs/LAUNCH.md`](docs/LAUNCH.md): put the website online on Railway and start collecting sign-ups from TikTok.
 - [`docs/ELEVENLABS_SETUP.md`](docs/ELEVENLABS_SETUP.md): get your ElevenLabs API key and choose Ada's voice.
 - [`docs/BUSINESS.md`](docs/BUSINESS.md): name, pricing and launch plan.
@@ -35,6 +36,7 @@ Nigerian number (SIP trunk) ──► ElevenLabs Agent (voice + LLM)
 |---|---|
 | `/` | Landing page: animated call demo, missed-call calculator, pricing, FAQ, early-access form |
 | `/app` | Business owner app (installable on Android and iPhone, with phone notifications): login, setup wizard, connect-your-number codes, callbacks, orders, settings |
+| `/admin` | Pickam staff page: businesses, WhatsApp lines to set up, waitlist download |
 | `/admin/waitlist?format=csv&key=ADMIN_KEY` | Download the waitlist as a spreadsheet, with source (`?ref=tiktok`) and referrals |
 
 While `SIGNUPS_OPEN=false`, the landing page collects a waitlist. Set it to `true` at launch and the buttons go straight to signup.

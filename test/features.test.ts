@@ -69,6 +69,8 @@ test("1. login codes are rate limited", async () => {
 });
 
 test("5. onboarding gives the business a number routed to its agent", async () => {
+  // These tests cover the phone-forwarding channel; WhatsApp mode has its own tests.
+  await owner.req("/api/business", "PUT", { settings: { channel: "phone" } });
   // Pool is empty: owner gets a friendly error and Pickam staff are told.
   await owner.req("/api/business", "PUT", { profile: { name: "Mama Tee's Kitchen", ownerName: "Titi" } });
   const empty = await owner.req("/api/onboarding/complete", "POST");

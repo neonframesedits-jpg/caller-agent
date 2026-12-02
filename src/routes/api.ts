@@ -13,6 +13,7 @@ import { NoNumbersError, addNumberToPool, provisionNumber } from "../numbers.js"
 import * as paystack from "../paystack.js";
 import { forwardingCodes, forwardingSetup, normalizePhone } from "../phone.js";
 import { vapidKeys } from "../push.js";
+import { assignWhatsAppLine, requestWhatsAppLine, whatsappInfo, whatsappQrSvg } from "../whatsapp-line.js";
 import { FOUNDING_DISCOUNT_PERCENT, PLANS, usageFor } from "../plans.js";
 import { whatsappConfigured } from "../whatsapp.js";
 
@@ -52,7 +53,7 @@ apiRouter.post("/auth/verify", (req, res) => {
 // ---- Admin ------------------------------------------------------------------------------------
 
 function adminAuth(req: Request, res: Response, next: NextFunction) {
-  if (!config.adminKey || req.header("x-admin-key") !== config.adminKey) return void fail(res, 401, "unauthorized");
+  if (!config.adminKey || (req.header("x-admin-key") ?? req.query.key) !== config.adminKey) return void fail(res, 401, "unauthorized");
   next();
 }
 
@@ -77,6 +78,40 @@ apiRouter.post("/admin/numbers", adminAuth, async (req, res) => {
 });
 
 apiRouter.get("/admin/numbers", adminAuth, (_req, res) => res.json(db.listPoolNumbers()));
+
+/** Everything the admin page shows: businesses (newest first) and how many are waiting for a WhatsApp line. */
+apiRouter.get("/admin/overview", adminAuth, (_req, res) => {
+  const businesses = db
+    .listBusinesses()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((b) => ({
+      id: b.id,
+      name: b.name,
+      category: b.category,
+      ownerName: b.ownerName,
+      ownerPhone: b.ownerPhone,
+      ownerEmail: b.ownerEmail,
+      plan: b.plan,
+      onboarded: b.onboarded,
+      agentName: b.name ? `Pickam - ${b.name}` : "",
+      whatsappNumber: b.whatsappNumber,
+      whatsappRequestedAt: b.whatsappRequestedAt,
+      createdAt: b.createdAt,
+    }));
+  res.json({ businesses, waitlistCount: db.waitlistCount() });
+});
+
+/** Give a business its WhatsApp line (already connected to ElevenLabs by staff). */
+apiRouter.post("/admin/businesses/:id/whatsapp", adminAuth, async (req, res) => {
+  const { number } = z.object({ number: z.string().min(1) }).parse(req.body);
+  const b = db.getBusiness(String(req.params.id));
+  if (!b) return void fail(res, 404, "Business not found");
+  try {
+    res.json(await assignWhatsAppLine(b, number));
+  } catch (err) {
+    fail(res, 400, (err as Error).message);
+  }
+});
 
 // ---- Owner auth ---------------------------------------------------------------------------
 
@@ -114,6 +149,7 @@ apiRouter.get("/api/business", (req: OwnerRequest, res) => {
     plans: Object.values(PLANS).filter((p) => p.purchasable),
     forwardingCodes: b.phoneNumber ? forwardingCodes(b.phoneNumber) : [],
     forwarding: b.phoneNumber ? forwardingSetup(b.phoneNumber) : null,
+    whatsapp: whatsappInfo(b),
     features: {
       payments: paystack.paystackConfigured(),
       whatsapp: whatsappConfigured(),
@@ -144,6 +180,7 @@ const settingsSchema = z
     greeting: z.string(),
     languageStyle: z.enum(["english", "pidgin"]),
     answerMode: z.enum(["missed", "all"]),
+    channel: z.enum(["whatsapp", "phone"]),
     callbackMinutes: z.number().int().min(1).max(24 * 60),
     alerts: z.object({ low: alertMode, normal: alertMode, urgent: alertMode }),
     whatsappAlerts: z.boolean(),
@@ -214,9 +251,29 @@ async function provision(b: db.Business, res: Response) {
 apiRouter.post("/api/onboarding/complete", async (req: OwnerRequest, res) => {
   const b = req.business!;
   if (!b.name) return void fail(res, 400, "Add your business name first.");
+  if (b.settings.channel === "whatsapp") {
+    db.setBusinessFields(b.id, { onboarded: 1 });
+    await requestWhatsAppLine(b);
+    res.json({ whatsapp: whatsappInfo(db.getBusiness(b.id)!) });
+    return;
+  }
   if (!b.ownerPhone) return void fail(res, 400, "Add your business phone number first.");
   db.setBusinessFields(b.id, { onboarded: 1 });
   await provision(db.getBusiness(b.id)!, res);
+});
+
+apiRouter.post("/api/whatsapp/request", async (req: OwnerRequest, res) => {
+  await requestWhatsAppLine(req.business!);
+  res.json({ whatsapp: whatsappInfo(db.getBusiness(req.business!.id)!) });
+});
+
+/** QR code for the business's WhatsApp order line (works in <img>, so the token may come as ?token=). */
+apiRouter.get("/api/whatsapp/qr.svg", async (req: OwnerRequest, res) => {
+  try {
+    res.type("image/svg+xml").send(await whatsappQrSvg(req.business!));
+  } catch (err) {
+    fail(res, 404, (err as Error).message);
+  }
 });
 
 apiRouter.post("/api/number/provision", (req: OwnerRequest, res) => provision(req.business!, res));

@@ -19,6 +19,8 @@ export const config = {
   adminKey: env("ADMIN_KEY"),
   /** Pickam staff phone, alerted when e.g. the phone number pool runs out. */
   adminPhone: env("ADMIN_PHONE"),
+  /** Pickam staff email, alerted when a business asks for a WhatsApp line. */
+  adminEmail: env("ADMIN_EMAIL"),
   databasePath: env("DATABASE_PATH", "data/pickam.db"),
   /** false = the landing page collects early-access sign-ups; true = it sends people straight to signup. */
   signupsOpen: env("SIGNUPS_OPEN", "false") === "true",

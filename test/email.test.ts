@@ -39,7 +39,7 @@ test("email login: code by email, new account, then business phone is required b
   assert.equal(me.ownerEmail, "titi@example.com");
   assert.equal(me.ownerPhone, "");
 
-  await c.req("/api/business", "PUT", { profile: { name: "Mama Tee's Kitchen" } });
+  await c.req("/api/business", "PUT", { profile: { name: "Mama Tee's Kitchen" }, settings: { channel: "phone" } });
   const blocked = await c.req("/api/onboarding/complete", "POST");
   assert.equal(blocked.status, 400);
   assert.match(blocked.body.error, /phone number/);

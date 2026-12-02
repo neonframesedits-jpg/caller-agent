@@ -6,7 +6,7 @@ import { pushToOwner } from "./push.js";
 import { sendAlertTemplate, whatsappConfigured } from "./whatsapp.js";
 
 export interface OwnerAlert {
-  kind: "escalation" | "order" | "call" | "payment" | "billing";
+  kind: "escalation" | "order" | "call" | "payment" | "billing" | "setup";
   urgency: Urgency;
   /** Resolved delivery mode after settings and quiet hours are applied. */
   mode: AlertMode;
@@ -124,4 +124,8 @@ export async function alertOwner(
 export async function alertAdmin(message: string) {
   console.warn(`[admin] ${message}`);
   if (config.adminPhone) await sendSms(config.adminPhone, `Pickam admin: ${message}`).catch((err) => console.error("[notify] admin SMS failed", err));
+  if (config.adminEmail)
+    await sendEmail(config.adminEmail, `Pickam admin: ${message.slice(0, 80)}`, { heading: "Something needs you", lines: [message, `Open ${config.publicUrl}/admin to handle it.`] }).catch(
+      (err) => console.error("[notify] admin email failed", err),
+    );
 }

@@ -96,9 +96,10 @@ toolsRouter.post("/:businessId/escalate", (req: ToolRequest, res) => {
   }, { escalationId: esc.id });
   res.json({
     ok: true,
-    say_to_caller: `The owner has been notified and will call back within ${b.settings.callbackMinutes} minutes${
-      customerPhone ? "" : ". Ask the caller for the best number to reach them"
-    }.`,
+    say_to_caller:
+      b.settings.channel === "whatsapp"
+        ? `The owner has been notified and will reply on WhatsApp within ${b.settings.callbackMinutes} minutes.`
+        : `The owner has been notified and will call back within ${b.settings.callbackMinutes} minutes${customerPhone ? "" : ". Ask the caller for the best number to reach them"}.`,
   });
 });
 
@@ -111,7 +112,7 @@ const orderBody = z.object({
   conversation_id: dynamicVar,
 });
 
-toolsRouter.post("/:businessId/order", (req: ToolRequest, res) => {
+toolsRouter.post("/:businessId/order", async (req: ToolRequest, res) => {
   const b = req.business!;
   if (!b.settings.takeOrders) {
     res.json({ ok: false, say_to_caller: "Orders are not taken by phone. Call escalate_to_owner so the owner can call back." });
@@ -152,7 +153,16 @@ toolsRouter.post("/:businessId/order", (req: ToolRequest, res) => {
     refId: order.id,
   });
   let payment: string;
-  if (canSendPaymentLinks(b) && body.caller_phone) {
+  if (canSendPaymentLinks(b) && b.settings.channel === "whatsapp") {
+    // On WhatsApp the link goes straight into the chat, so wait for it.
+    try {
+      const link = await sendOrderPaymentLink(b, order, body.caller_phone, { sms: false });
+      payment = `Send the customer this payment link in the chat (card, transfer or USSD): ${link}. The owner is told as soon as it is paid.`;
+    } catch (err) {
+      console.error("[order] payment link failed", err);
+      payment = b.settings.paymentInstructions || "The owner will confirm payment details shortly.";
+    }
+  } else if (canSendPaymentLinks(b) && body.caller_phone) {
     // Sent in the background so the caller isn't kept waiting on Paystack.
     void sendOrderPaymentLink(b, order, body.caller_phone).catch((err) => console.error("[order] payment link failed", err));
     payment = `A payment link for ${formatNaira(order.totalNaira)} is being sent by SMS to the number they are calling from. They can pay by card, transfer or USSD, and the owner is told as soon as it is paid.`;

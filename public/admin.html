@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pickam Admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f6f4ee; --surface: #fff; --surface-2: #f1eee6; --ink: #0f1a14; --muted: #6b7770; --line: #ebe7dd; --brand: #0a7a3e; --brand-soft: #e4f2e9; --deep: #052e1b;
+    --warn: #b26a00; --warn-soft: #fbf1df; --danger: #d93025;
+    --display: "Bricolage Grotesque", system-ui, sans-serif; --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --shadow: 0 1px 2px rgba(15,26,20,.04), 0 8px 24px -12px rgba(15,26,20,.12); }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b120e; --surface: #121a15; --surface-2: #18221c; --ink: #e8ede9; --muted: #93a099; --line: #1f2a23; --brand: #2fb36a; --brand-soft: #143322; --deep: #04170c; --warn: #f0a840; --warn-soft: #33260f; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 var(--body); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+  main { width: min(860px, 100% - 32px); margin: 0 auto; padding: 32px 0 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 800 20px var(--display); margin-bottom: 28px; }
+  .brand img { width: 32px; height: 32px; border-radius: 10px; } .brand b { color: var(--brand); } .brand span.tag { font: 600 12px var(--body); color: var(--muted); background: var(--surface-2); padding: 3px 9px; border-radius: 999px; }
+  .card { background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+  .stack > * + * { margin-top: 12px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .between { justify-content: space-between; } .grow { flex: 1; min-width: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat b { display: block; font: 800 28px var(--display); }
+  input { width: 100%; font: 16px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; font: 600 15px var(--body); cursor: pointer; text-decoration: none; }
+  .btn-primary { background: var(--brand); color: #fff; } .btn-secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn:disabled { opacity: .55; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .badge.green { background: var(--brand-soft); color: var(--brand); } .badge.amber { background: var(--warn-soft); color: var(--warn); }
+  .section { margin: 32px 4px 12px; display: flex; align-items: baseline; justify-content: space-between; }
+  ol.how { margin: 8px 0 0; padding-left: 20px; } ol.how li { margin: 4px 0; }
+  code { font: 600 13px ui-monospace, Menlo, monospace; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+  .list > * + * { border-top: 1px solid var(--line); }
+  .item { padding: 14px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 12px; display: none; max-width: calc(100vw - 32px); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/icons/icon-192.png" alt=""><span><b>Pick</b>am</span><span class="tag">Admin</span></div>
+
+  <section id="login" class="card stack" hidden>
+    <h2>Admin login</h2>
+    <p class="muted">Enter the <code>ADMIN_KEY</code> you set on Railway.</p>
+    <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+    <button class="btn btn-primary" onclick="login()">Open admin</button>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="stats">
+      <div class="card stat"><b id="sBiz">0</b><span class="muted small">Businesses</span></div>
+      <div class="card stat"><b id="sWaiting">0</b><span class="muted small">Waiting for WhatsApp line</span></div>
+      <div class="card stat"><b id="sLive">0</b><span class="muted small">Live on WhatsApp</span></div>
+      <div class="card stat"><b id="sWaitlist">0</b><span class="muted small">On the waitlist</span></div>
+    </div>
+    <div class="row" style="margin-top:12px"><a class="btn btn-secondary" id="csv" href="#">⬇️ Download waitlist (spreadsheet)</a><button class="btn btn-secondary" onclick="logout()">Log out</button></div>
+
+    <div class="section"><h2>Waiting for a WhatsApp line</h2></div>
+    <div class="card small muted" style="margin-bottom:12px">
+      <b style="color:var(--ink)">How to give a business its line</b>
+      <ol class="how">
+        <li>Buy a number in <b>Twilio</b> (Phone Numbers → Buy a number, SMS + Voice). About $1.15/month.</li>
+        <li>In <b>ElevenLabs → WhatsApp → Import account</b>, add that number. The WhatsApp code arrives in Twilio under <b>Monitor → Logs → Messaging</b>.</li>
+        <li>In ElevenLabs, assign the agent shown below (e.g. <code>Pickam - Mama Tee's Kitchen</code>) to that WhatsApp number, and turn on calls in Meta WhatsApp Manager → Call settings.</li>
+        <li>Paste the number below and click <b>Assign line</b>. The owner is notified automatically.</li>
+      </ol>
+    </div>
+    <div id="waiting" class="stack"></div>
+
+    <div class="section"><h2>All businesses</h2></div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="all" class="list"></div></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+let key = "";
+try { key = localStorage.getItem("pickamAdminKey") || ""; } catch {}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (t) => (t ? new Date(t.includes("T") ? t : t.replace(" ", "T") + "Z").toLocaleString() : "");
+function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), 4000); }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { method: opts.method || "GET", headers: { "x-admin-key": key, "Content-Type": "application/json" }, body: opts.body && JSON.stringify(opts.body) });
+  if (res.status === 401) { showLogin("That key didn't work."); throw new Error("unauthorized"); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(body.error || "Something went wrong"); throw new Error(body.error); }
+  return body;
+}
+function showLogin(msg) { $("dash").hidden = true; $("login").hidden = false; if (msg) toast(msg); }
+function login() { key = $("key").value.trim(); try { localStorage.setItem("pickamAdminKey", key); } catch {} load(); }
+function logout() { key = ""; try { localStorage.removeItem("pickamAdminKey"); } catch {} showLogin(); }
+$("key").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+
+async function load() {
+  if (!key) return showLogin();
+  const { businesses, waitlistCount } = await api("/admin/overview");
+  $("login").hidden = true; $("dash").hidden = false;
+  const waiting = businesses.filter((b) => b.whatsappRequestedAt && !b.whatsappNumber);
+  $("sBiz").textContent = businesses.length; $("sWaiting").textContent = waiting.length;
+  $("sLive").textContent = businesses.filter((b) => b.whatsappNumber).length; $("sWaitlist").textContent = waitlistCount;
+  $("csv").href = "/admin/waitlist?format=csv&key=" + encodeURIComponent(key);
+  $("waiting").innerHTML = waiting.length ? waiting.map((b) => `
+    <div class="card stack">
+      <div class="row between"><div class="grow"><h3>${esc(b.name || "Unnamed business")}</h3><p class="muted small">${esc(b.ownerName)} · ${esc(b.ownerPhone || b.ownerEmail)} · asked ${when(b.whatsappRequestedAt)}</p></div><span class="badge amber">Waiting</span></div>
+      <p class="small">Agent to assign in ElevenLabs: <code>${esc(b.agentName)}</code></p>
+      <div class="row"><input id="n-${b.id}" class="grow" placeholder="+15551234567" style="max-width:280px"><button class="btn btn-primary" onclick="assign('${b.id}', this)">Assign line</button></div>
+    </div>`).join("") : `<div class="card muted">Nobody is waiting. 🎉</div>`;
+  $("all").innerHTML = businesses.length ? businesses.map((b) => `
+    <div class="item"><div class="grow"><b>${esc(b.name || "Unnamed business")}</b> <span class="muted small">${esc(b.category)}</span>
+      <div class="muted small">${esc(b.ownerPhone || "")}${b.ownerPhone && b.ownerEmail ? " · " : ""}${esc(b.ownerEmail || "")} · joined ${when(b.createdAt)}</div></div>
+      <span class="badge">${esc(b.plan)}</span>
+      ${b.whatsappNumber ? `<span class="badge green">WhatsApp ${esc(b.whatsappNumber)}</span>` : b.whatsappRequestedAt ? `<span class="badge amber">Waiting for line</span>` : b.onboarded ? `<span class="badge">No line</span>` : `<span class="badge">Setting up</span>`}</div>`).join("")
+    : `<div class="item muted">No businesses yet.</div>`;
+}
+async function assign(id, btn) {
+  const number = $("n-" + id).value.trim();
+  if (!number) return toast("Paste the WhatsApp number first");
+  btn.disabled = true;
+  try { const r = await api(`/admin/businesses/${id}/whatsapp`, { method: "POST", body: { number } }); toast(`Assigned ${r.number}. The owner has been notified.`); load(); }
+  finally { btn.disabled = false; }
+}
+load().catch(() => {});
+</script>
+</body>
+</html>

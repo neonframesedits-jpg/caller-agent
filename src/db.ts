@@ -14,6 +14,8 @@ export interface Settings {
   greeting: string;
   /** "english" = clear Nigerian English; "pidgin" = switches to Pidgin when the caller does. */
   languageStyle: "english" | "pidgin";
+  /** How customers reach Ada: her own WhatsApp line (chats, voice notes, WhatsApp calls) or phone-call forwarding. */
+  channel: "whatsapp" | "phone";
   /** Which calls the owner forwards to Ada: only missed/busy/unreachable ones, or every call. */
   answerMode: "missed" | "all";
   /** Minutes the AI promises the owner will call back within. */
@@ -48,6 +50,7 @@ export const defaultSettings = (): Settings => ({
   agentName: "Ada",
   greeting: "",
   languageStyle: "pidgin",
+  channel: "whatsapp",
   answerMode: "missed",
   callbackMinutes: 10,
   alerts: { low: "digest", normal: "notify", urgent: "ring" },
@@ -88,6 +91,10 @@ export interface Business {
   walletNaira: number;
   /** The Pickam number customers' calls are answered on. */
   phoneNumber: string | null;
+  /** Ada's WhatsApp order line for this business, once Pickam has set it up. */
+  whatsappNumber: string | null;
+  /** When the owner asked for a WhatsApp line (cleared once it's assigned). */
+  whatsappRequestedAt: string | null;
   paystackSubaccount: string | null;
   payoutAccountName: string | null;
   onboarded: boolean;
@@ -285,6 +292,8 @@ export function openDb(path: string): DatabaseSync {
   `);
   // Columns added after the first release: older databases get them here.
   ensureColumn(db, "businesses", "owner_email", "owner_email TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, "businesses", "whatsapp_number", "whatsapp_number TEXT");
+  ensureColumn(db, "businesses", "whatsapp_requested_at", "whatsapp_requested_at TEXT");
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS businesses_owner_email ON businesses(owner_email) WHERE owner_email != ''");
   return db;
 }
@@ -321,6 +330,8 @@ function toBusiness(row: Row | undefined): Business | null {
     periodStart: row.period_start,
     walletNaira: row.wallet_naira,
     phoneNumber: row.phone_number,
+    whatsappNumber: row.whatsapp_number ?? null,
+    whatsappRequestedAt: row.whatsapp_requested_at ?? null,
     paystackSubaccount: row.paystack_subaccount,
     payoutAccountName: row.payout_account_name,
     onboarded: row.onboarded === 1,
@@ -411,13 +422,15 @@ export function setBusinessFields(
     last_digest_date: string;
     owner_phone: string;
     owner_email: string;
+    whatsapp_number: string | null;
+    whatsapp_requested_at: string | null;
   }>,
 ) {
   const keys = Object.keys(fields);
   if (!keys.length) return;
   getDb()
     .prepare(`UPDATE businesses SET ${keys.map((k) => `${k} = ?`).join(", ")} WHERE id = ?`)
-    .run(...(Object.values(fields) as (string | number)[]), id);
+    .run(...(Object.values(fields) as (string | number | null)[]), id);
 }
 
 export const setAgentId = (businessId: string, agentId: string) => setBusinessFields(businessId, { agent_id: agentId });
