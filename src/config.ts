@@ -21,7 +21,14 @@ export const config = {
   adminPhone: env("ADMIN_PHONE"),
   /** Pickam staff email, alerted when a business asks for a WhatsApp line. */
   adminEmail: env("ADMIN_EMAIL"),
-  databasePath: env("DATABASE_PATH", "data/pickam.db"),
+  // On Railway, the database must live on a Volume or it's wiped on every deploy.
+  // With a volume attached, its folder is used automatically unless DATABASE_PATH says otherwise.
+  databasePath:
+    env("DATABASE_PATH") || (env("RAILWAY_VOLUME_MOUNT_PATH") ? `${env("RAILWAY_VOLUME_MOUNT_PATH").replace(/\/$/, "")}/pickam.db` : "data/pickam.db"),
+  railway: {
+    detected: !!(env("RAILWAY_ENVIRONMENT") || env("RAILWAY_PROJECT_ID")),
+    volumeMountPath: env("RAILWAY_VOLUME_MOUNT_PATH"),
+  },
   /** false = the landing page collects early-access sign-ups; true = it sends people straight to signup. */
   signupsOpen: env("SIGNUPS_OPEN", "false") === "true",
   elevenlabs: {

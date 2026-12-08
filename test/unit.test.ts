@@ -87,3 +87,13 @@ test("tool fields filled by ElevenLabs set only dynamic_variable (ElevenLabs rej
     }
   }
 });
+
+test("storage check: data must sit inside the Railway Volume", async () => {
+  const { storageStatus } = await import("../src/storage.js");
+  assert.equal(storageStatus("data/pickam.db", { detected: false, volumeMountPath: "" }).persistent, true, "local development is fine");
+  assert.match(storageStatus("data/pickam.db", { detected: true, volumeMountPath: "" }).problem!, /No Railway Volume/);
+  assert.match(storageStatus("/app/data/pickam.db", { detected: true, volumeMountPath: "/data" }).problem!, /outside the Volume/);
+  assert.equal(storageStatus("/data/pickam.db", { detected: true, volumeMountPath: "/data" }).persistent, true);
+  assert.equal(storageStatus("/data/pickam.db", { detected: true, volumeMountPath: "/data/" }).persistent, true);
+  assert.equal(storageStatus("/database/pickam.db", { detected: true, volumeMountPath: "/data" }).persistent, false, "a folder that merely starts with the same letters doesn't count");
+});

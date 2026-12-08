@@ -13,6 +13,7 @@ import { NoNumbersError, addNumberToPool, provisionNumber } from "../numbers.js"
 import * as paystack from "../paystack.js";
 import { forwardingCodes, forwardingSetup, normalizePhone } from "../phone.js";
 import { vapidKeys } from "../push.js";
+import { storageStatus } from "../storage.js";
 import { assignWhatsAppLine, requestWhatsAppLine, whatsappInfo, whatsappQrSvg } from "../whatsapp-line.js";
 import { FOUNDING_DISCOUNT_PERCENT, PLANS, usageFor } from "../plans.js";
 import { whatsappConfigured } from "../whatsapp.js";
@@ -98,7 +99,7 @@ apiRouter.get("/admin/overview", adminAuth, (_req, res) => {
       whatsappRequestedAt: b.whatsappRequestedAt,
       createdAt: b.createdAt,
     }));
-  res.json({ businesses, waitlistCount: db.waitlistCount() });
+  res.json({ businesses, waitlistCount: db.waitlistCount(), storage: storageStatus() });
 });
 
 /** Give a business its WhatsApp line (already connected to ElevenLabs by staff). */

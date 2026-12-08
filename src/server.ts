@@ -10,6 +10,7 @@ import { webhooksRouter } from "./routes/webhooks.js";
 import { startScheduler } from "./scheduler.js";
 import { ensureDemoAgent } from "./demo.js";
 import { syncPoolNumbersFromConfig } from "./numbers.js";
+import { storageStatus } from "./storage.js";
 
 export function createApp() {
   const app = express();
@@ -41,6 +42,9 @@ export function createApp() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const storage = storageStatus();
+  if (storage.problem) console.error(`[storage] ⚠️ ${storage.problem}`);
+  else console.log(`Database: ${storage.path}`);
   getDb();
   startScheduler();
   syncPoolNumbersFromConfig()
