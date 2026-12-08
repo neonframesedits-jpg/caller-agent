@@ -76,3 +76,14 @@ test("Nigerian phone numbers are normalised", () => {
   assert.equal(normalizePhone("+447700900123"), "+447700900123");
   assert.equal(normalizePhone("12345"), null);
 });
+
+test("tool fields filled by ElevenLabs set only dynamic_variable (ElevenLabs rejects a description alongside it)", () => {
+  const b = { id: "b1", name: "Shop", description: "", category: "", location: "", openingHours: "", deliveryInfo: "", toolSecret: "s", settings: defaultSettings() } as Business;
+  for (const tool of buildTools(b)) {
+    const props = (tool.api_schema.request_body_schema as { properties: Record<string, Record<string, unknown>> }).properties;
+    for (const [name, field] of Object.entries(props)) {
+      const set = ["description", "dynamic_variable", "is_system_provided", "constant_value", "is_omitted"].filter((k) => k in field);
+      assert.equal(set.length, 1, `${tool.name}.${name} sets ${set.join(", ")}`);
+    }
+  }
+});

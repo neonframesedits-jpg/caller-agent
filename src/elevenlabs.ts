@@ -74,8 +74,9 @@ function webhookTool(b: Business, name: string, description: string, path: strin
 
 // The caller's number and the conversation id come from ElevenLabs system variables, not from the LLM.
 const callerFields = {
-  caller_phone: { type: "string", dynamic_variable: "system__caller_id", description: "Caller phone number" },
-  conversation_id: { type: "string", dynamic_variable: "system__conversation_id", description: "Conversation id" },
+  // ElevenLabs allows only one of description / dynamic_variable per field.
+  caller_phone: { type: "string", dynamic_variable: "system__caller_id" },
+  conversation_id: { type: "string", dynamic_variable: "system__conversation_id" },
 };
 
 export function buildTools(b: Business) {
