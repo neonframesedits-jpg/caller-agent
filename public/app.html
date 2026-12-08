@@ -493,16 +493,21 @@ function whatsappCard() {
   if (!w.number) return `<div class="card center stack"><div class="empty" style="padding:12px 0 0"><div class="bubble">${icon("clock")}</div><h3>We're setting up your line</h3>
     <p class="muted">Your WhatsApp order line is usually ready within 24 hours. You'll get a notification as soon as ${ada} is live.</p></div></div>`;
   const qr = `/api/whatsapp/qr.svg?token=${encodeURIComponent(token)}`;
+  const intro = w.shared
+    ? `<p class="muted small">Your WhatsApp order link · code <b style="color:#fff">${esc(w.code)}</b></p>
+      <div style="font:800 clamp(22px,7vw,30px) var(--display);letter-spacing:-.01em">${esc(w.number)}</div>
+      <p class="muted small">Customers tap your link or scan your QR code. WhatsApp opens with your code, and ${ada} answers as <b style="color:#fff">${esc(b.name)}</b>, 24/7.</p>`
+    : `<p class="muted small">Your WhatsApp order line</p>
+      <div style="font:800 clamp(24px,8vw,34px) var(--display);letter-spacing:-.01em">${esc(w.number)}</div>
+      <p class="muted small">Customers chat or send voice notes to this number on WhatsApp. ${ada} answers, 24/7.</p>`;
   return `<div class="stack-lg">
     <div class="card hero center stack">
-      <p class="muted small">Your WhatsApp order line</p>
-      <div style="font:800 clamp(24px,8vw,34px) var(--display);letter-spacing:-.01em">${esc(w.number)}</div>
-      <p class="muted small">Customers chat, send voice notes or call this number on WhatsApp. ${ada} answers, 24/7.</p>
+      ${intro}
       <a class="btn btn-block" style="background:#25d366;color:#04170c" href="${esc(w.link)}" target="_blank" rel="noopener">${icon("chat")} Try it: message ${ada}</a>
     </div>
     <div class="card stack">
       <h3>Share it everywhere</h3>
-      <p class="muted small">Put it in your Instagram and TikTok bio, WhatsApp status, flyers and on your shop door.</p>
+      <p class="muted small">Put your link in your Instagram and TikTok bio and WhatsApp status, and print the QR code on flyers, packaging and your shop door.${w.shared ? " Always share the link, so your code comes with it." : ""}</p>
       <div class="code-box" style="padding:18px"><img src="${qr}" alt="QR code for your WhatsApp order line" style="width:min(220px,70%);border-radius:12px;background:#fff"></div>
       <div class="grid-2">
         <button class="btn btn-primary" onclick="shareLine(this)">${icon("share")} Share link</button>
@@ -580,7 +585,7 @@ async function wizard(step) {
       <div class="card form">${cat.questions.map((q, i) => `<label class="field"><span>${esc(q)}</span><input id="wq${i}" data-q="${esc(q)}" placeholder="Your answer"></label>`).join("")}</div>
       <button class="btn btn-primary btn-block" style="margin-top:20px" onclick="wizardSave2(this, ${cat.questions.length})">Continue</button>`;
   } else if (isWhatsApp()) {
-    w.innerHTML = `${top(3)}<div class="stack"><h1>Your WhatsApp order line</h1><p class="muted">You'll get a WhatsApp number where Ada answers your customers' <b>chats, voice notes and calls</b>, 24/7. Your personal WhatsApp stays yours.</p></div>
+    w.innerHTML = `${top(3)}<div class="stack"><h1>Your WhatsApp order line</h1><p class="muted">You'll get your own WhatsApp link and QR code. Customers tap it, and Ada answers their <b>chats and voice notes</b>, 24/7. Your personal WhatsApp stays yours.</p></div>
       <div id="wNum" style="margin-top:24px"><button class="btn btn-primary btn-block" onclick="wizardFinish(this)">Get my WhatsApp line</button></div>`;
   } else {
     w.innerHTML = `${top(3)}<div class="stack"><h1>Connect your number</h1><p class="muted">Customers keep calling <b>your own number</b>. Dial one short code, and the calls you can't pick go to Ada.</p></div>
@@ -672,7 +677,7 @@ const VIEWS = {
       <div class="card hero">
         <div class="row"><span class="status-dot ${live ? "" : "off"}"></span><b>${live ? (isWhatsApp() ? `${ada} is answering on WhatsApp` : `${ada} is answering your calls`) : `${ada} isn't live yet`}</b></div>
         <p class="small muted" style="margin-top:4px">${isWhatsApp()
-          ? (live ? `Chats, voice notes and calls to ${esc(state.whatsapp.number)}.` : state.whatsapp?.requested ? "Your WhatsApp line is being set up." : "Get your WhatsApp line to start.")
+          ? (live ? (state.whatsapp.shared ? `Share your WhatsApp link (code ${esc(state.whatsapp.code)}) and ${ada} answers.` : `Chats and voice notes to ${esc(state.whatsapp.number)}.`) : state.whatsapp?.requested ? "Your WhatsApp line is being set up." : "Get your WhatsApp line to start.")
           : (live ? (b.settings.answerMode === "all" ? "Every call goes to " + ada + "." : "Calls you miss go to " + ada + ".") : "Connect your number to start.")}</p>
         <div class="stats"><div class="stat"><b>${todayCalls}</b><span>Calls today</span></div><div class="stat"><b>${todayOrders.length}</b><span>Orders today</span></div><div class="stat"><b>${naira(revenue)}</b><span>Sales today</span></div></div>
       </div>
@@ -743,23 +748,23 @@ const VIEWS = {
   async plan() {
     await loadBusiness();
     const { business: b, usage: u, plans, features } = state;
-    const pct = u.plan.includedMinutes ? Math.min(100, (100 * u.minutesUsed) / u.plan.includedMinutes) : 0;
+    const pct = u.plan.includedChats ? Math.min(100, (100 * u.chatsUsed) / u.plan.includedChats) : 0;
     const ledger = await api("/api/billing/ledger");
     const pays = features.payments;
     return pageHead("Plan & payments", "", true) + `
       <div class="card">
         <div class="row between"><div><p class="small muted">Current plan</p><h2>${esc(u.plan.name)}</h2></div><span class="badge ${u.active ? "green" : "red"}">${u.active ? "Active until " + new Date(u.expiresAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "Expired"}</span></div>
-        <div style="margin-top:18px" class="row between small"><span>${u.minutesUsed} of ${u.plan.includedMinutes} minutes</span><span class="muted">${u.minutesLeft} left</span></div>
+        <div style="margin-top:18px" class="row between small"><span>${u.chatsUsed} of ${u.plan.includedChats} customer chats</span><span class="muted">${u.chatsLeft} left</span></div>
         <div class="meter" style="margin-top:8px"><div style="width:${pct}%"></div></div>
         <div class="divider"></div>
-        <div class="row between"><div><p class="small muted">Wallet</p><h2>${naira(u.walletNaira)}</h2><p class="small muted">About ${u.walletMinutes} extra minutes</p></div>
+        <div class="row between"><div><p class="small muted">Wallet</p><h2>${naira(u.walletNaira)}</h2><p class="small muted">About ${u.walletChats} extra chats</p></div>
           ${pays ? `<button class="btn btn-soft" onclick="topUpSheet()">${icon("wallet")} Top up</button>` : ""}</div>
       </div>
       <div class="section-title"><h2>Plans</h2>${features.foundingDiscountPercent ? `<span class="badge orange">🔥 First month half price</span>` : ""}</div>
       <div class="plan-grid">${plans.map((p) => `<div class="plan-card ${b.plan === p.id ? "current" : ""}">
         <b>${esc(p.name)}</b><div class="price">${naira(p.priceNaira)}<span class="small muted" style="font:500 13px var(--body)"> /month</span></div>
         ${features.foundingDiscountPercent && p.priceNaira ? `<span class="small" style="color:var(--jollof);font-weight:600">First month ${naira((p.priceNaira * (100 - features.foundingDiscountPercent)) / 100)}</span>` : ""}
-        <p class="small muted">${p.includedMinutes ? `${p.includedMinutes} min · about ${Math.round(p.includedMinutes / 2)} calls` : "Pay per minute from wallet"}<br>Extra minutes ${naira(p.overagePerMinuteNaira)}</p>
+        <p class="small muted">${p.includedChats ? `${p.includedChats} customer chats a month` : "Pay per chat from your wallet"}<br>Extra chats ${naira(p.overagePerChatNaira)} each</p>
         ${pays ? `<button class="btn btn-sm ${b.plan === p.id ? "btn-secondary" : "btn-primary"}" style="margin-top:10px" onclick="buyPlan(this, '${p.id}')">${b.plan === p.id ? "Renew" : "Choose"}</button>` : ""}</div>`).join("")}</div>
       ${pays ? "" : `<p class="small muted center" style="margin-top:12px">Online payment is coming soon.</p>`}
       <div class="section-title"><h2>Get paid by customers</h2></div>
@@ -838,7 +843,7 @@ function addFaqSheet() {
 }
 function topUpSheet() {
   const min = state.features.minTopUpNaira;
-  openSheet(`<div class="stack"><h2>Top up wallet</h2><p class="muted small">Extra minutes come from your wallet, like airtime.</p>
+  openSheet(`<div class="stack"><h2>Top up wallet</h2><p class="muted small">Extra chats come from your wallet, like airtime.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">${[2000, 5000, 10000, 20000].map((a) => `<button class="btn btn-sm btn-secondary" onclick="$('topup').value=${a}">${naira(a)}</button>`).join("")}</div>
     <label class="field"><span>Amount (₦)</span><input id="topup" type="number" inputmode="numeric" min="${min}" step="500" placeholder="5000"></label>
     <button class="btn btn-primary btn-block" onclick="topUp(this)">Pay with Paystack</button></div>`);

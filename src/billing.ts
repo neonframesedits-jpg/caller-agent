@@ -5,7 +5,7 @@ import * as db from "./db.js";
 import { formatNaira } from "./knowledge.js";
 import { alertOwner, sendSms } from "./notify.js";
 import * as paystack from "./paystack.js";
-import { FOUNDING_DISCOUNT_PERCENT, PLAN_DAYS, callCharge, planFor, usageFor } from "./plans.js";
+import { FOUNDING_DISCOUNT_PERCENT, PLAN_DAYS, chatCharge, planFor, usageFor } from "./plans.js";
 
 const newReference = (purpose: string) => `pk_${purpose}_${randomBytes(9).toString("hex")}`;
 
@@ -61,7 +61,7 @@ export async function applySuccessfulCharge(reference: string, amountKobo: numbe
       period_start: new Date().toISOString(),
       plan_expires_at: new Date(from + PLAN_DAYS * 86_400_000).toISOString(),
     });
-    await alertOwner(b, { kind: "billing", urgency: "low", title: `${plan.name} plan active`, body: `Thank you! ${plan.includedMinutes} minutes for the next ${PLAN_DAYS} days.` });
+    await alertOwner(b, { kind: "billing", urgency: "low", title: `${plan.name} plan active`, body: `Thank you! ${plan.includedChats} customer chats for the next ${PLAN_DAYS} days.` });
   } else if (payment.purpose === "wallet") {
     db.adjustWallet(b.id, payment.amount_naira, "Wallet top-up", reference);
     await alertOwner(b, { kind: "billing", urgency: "low", title: `Wallet topped up`, body: `${formatNaira(payment.amount_naira)} added.` });
@@ -74,8 +74,8 @@ export async function applySuccessfulCharge(reference: string, amountKobo: numbe
 }
 
 /**
- * Store a finished call and charge any minutes beyond the plan to the wallet.
- * Alerts the owner when plan minutes run out or the AI drops to message-only mode.
+ * Store a finished conversation (a chat, or a call) and charge it to the wallet if the plan's chats are used up.
+ * Alerts the owner when plan chats run out or the AI drops to message-only mode.
  */
 export async function recordFinishedCall(
   b: db.Business,
@@ -84,12 +84,11 @@ export async function recordFinishedCall(
   const isNew = !db.callExists(call.conversationId);
   const before = usageFor(b);
   db.upsertCall(b.id, call);
-  if (!isNew || call.durationSecs <= 0) return;
+  if (!isNew) return;
 
-  const minutes = Math.ceil(call.durationSecs / 60);
-  const usedBefore = db.minutesUsedSince(b.id, b.periodStart, call.conversationId);
-  const charge = callCharge(b, minutes, usedBefore);
-  if (charge.chargeNaira > 0) db.adjustWallet(b.id, -charge.chargeNaira, `Call: ${charge.overageMinutes} extra min`, call.conversationId);
+  const usedBefore = db.chatsUsedSince(b.id, b.periodStart, call.conversationId);
+  const charge = chatCharge(b, usedBefore);
+  if (charge.chargeNaira > 0) db.adjustWallet(b.id, -charge.chargeNaira, "Extra customer chat", call.conversationId);
 
   const after = usageFor(db.getBusiness(b.id)!);
   if (before.mode === "full" && after.mode === "message_only") {
@@ -99,12 +98,12 @@ export async function recordFinishedCall(
       title: "Your AI is now only taking messages",
       body: `${after.reason} Renew or top up in the Pickam dashboard so Ada can answer customers fully again.`,
     });
-  } else if (before.minutesLeft > 0 && after.minutesLeft === 0 && after.mode === "full") {
+  } else if (before.chatsLeft > 0 && after.chatsLeft === 0 && after.mode === "full") {
     await alertOwner(b, {
       kind: "billing",
       urgency: "normal",
-      title: "Plan minutes finished",
-      body: `Extra minutes now come from your wallet (${formatNaira(after.walletNaira)} left, ${formatNaira(after.plan.overagePerMinuteNaira)}/min).`,
+      title: "Plan chats used up",
+      body: `Extra chats now come from your wallet (${formatNaira(after.walletNaira)} left, ${formatNaira(after.plan.overagePerChatNaira)} per chat).`,
     });
   }
 }

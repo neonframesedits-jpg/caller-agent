@@ -5,7 +5,7 @@ import { matchProduct, searchFaqs } from "../src/knowledge.js";
 import { inQuietHours, resolveAlertMode } from "../src/notify.js";
 import { buildSystemPrompt, buildTools, verifyWebhookSignature } from "../src/elevenlabs.js";
 import { defaultSettings, type Business } from "../src/db.js";
-import { callCharge } from "../src/plans.js";
+import { chatCharge } from "../src/plans.js";
 import { normalizePhone } from "../src/phone.js";
 
 const faqs = [
@@ -28,6 +28,14 @@ test("matchProduct maps spoken items to menu items", () => {
   assert.equal(matchProduct(products, "two plates of jollof rice")?.id, 1);
   assert.equal(matchProduct(products, "fried rice")?.id, 2);
   assert.equal(matchProduct(products, "amala"), null);
+  assert.equal(matchProduct(products, "jollof")?.id, 1, "one distinctive word is enough");
+  assert.equal(matchProduct(products, "abeg give me 2 jollof")?.id, 1);
+  assert.equal(matchProduct(products, "rice"), null, "ambiguous: ask the customer which one");
+  const rice = [
+    { id: 1, name: "Rice", priceNaira: 1000, description: "", available: true },
+    { id: 2, name: "Rice and Beans", priceNaira: 1500, description: "", available: true },
+  ];
+  assert.equal(matchProduct(rice, "rice")?.id, 1, "saying a product's whole name wins the tie");
 });
 
 test("quiet hours across midnight downgrade non-urgent alerts to digest", () => {
@@ -63,12 +71,13 @@ test("agent prompt and tools reflect settings", () => {
   assert.deepEqual(buildTools(b).map((t) => t.name), ["get_business_info", "escalate_to_owner"]);
 });
 
-test("call charges: plan minutes first, then wallet; expired plans pay for everything", () => {
+test("chat charges: plan chats first, then the wallet; expired plans pay for every chat", () => {
   const b = { plan: "starter", planExpiresAt: "2099-01-01T00:00:00Z" } as Business;
-  assert.deepEqual(callCharge(b, 3, 50), { overageMinutes: 0, chargeNaira: 0, includedLeftAfter: 7 });
-  assert.deepEqual(callCharge(b, 3, 59), { overageMinutes: 2, chargeNaira: 600, includedLeftAfter: 0 });
+  assert.deepEqual(chatCharge(b, 50), { chargeNaira: 0, includedLeftAfter: 9 });
+  assert.deepEqual(chatCharge(b, 59), { chargeNaira: 0, includedLeftAfter: 0 });
+  assert.deepEqual(chatCharge(b, 60), { chargeNaira: 150, includedLeftAfter: 0 });
   const expired = { ...b, planExpiresAt: "2000-01-01T00:00:00Z" };
-  assert.equal(callCharge(expired, 2, 0).chargeNaira, 600);
+  assert.equal(chatCharge(expired, 0).chargeNaira, 150);
 });
 
 test("Nigerian phone numbers are normalised", () => {

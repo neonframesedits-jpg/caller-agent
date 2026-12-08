@@ -97,7 +97,7 @@ test("2. billing: plan purchase via Paystack, idempotent webhook", async () => {
   const checkout = await owner.req("/api/billing/checkout", "POST", { plan: "starter" });
   assert.match(checkout.body.url, /checkout\.paystack\.com/);
   // Founding offer: the first plan payment is half price.
-  assert.equal(callsTo(/transaction\/initialize/).at(-1)!.body.amount, 1_000_000);
+  assert.equal(callsTo(/transaction\/initialize/).at(-1)!.body.amount, 375_000);
   assert.equal((await owner.req("/api/billing/checkout", "POST", { plan: "trial" })).status, 400);
 
   const bad = await client(base).req("/webhooks/paystack", "POST", "{}", { "x-paystack-signature": "nope" });
@@ -109,16 +109,18 @@ test("2. billing: plan purchase via Paystack, idempotent webhook", async () => {
   // Renewals are full price.
   assert.equal((await owner.req("/api/business")).body.features.foundingDiscountPercent, 0);
   await owner.req("/api/billing/checkout", "POST", { plan: "starter" });
-  assert.equal(callsTo(/transaction\/initialize/).at(-1)!.body.amount, 2_000_000);
+  assert.equal(callsTo(/transaction\/initialize/).at(-1)!.body.amount, 750_000);
 });
 
-test("2. billing: minutes run out, wallet pays, then the AI drops to message-only", async () => {
+test("2. billing: plan chats run out, wallet pays per chat, then the AI drops to message-only", async () => {
   const wallet = await owner.req("/api/billing/checkout", "POST", { walletAmountNaira: 1000 });
   await paystackWebhook(wallet.body.reference, 1000);
   assert.equal(fresh().walletNaira, 1000);
 
-  await postCall("c_big", 59 * 60); // 59 of 60 plan minutes
-  await postCall("c_over", 4 * 60); // 1 in plan + 3 over at ₦300 = ₦900
+  for (let i = 0; i < 60; i++) await postCall(`c_in_${i}`, 90); // the Starter plan's 60 chats
+  assert.equal(fresh().walletNaira, 1000, "chats inside the plan are free");
+  for (let i = 0; i < 6; i++) await postCall(`c_extra_${i}`, 90); // 6 extra chats at ₦150 = ₦900
+  await postCall("c_extra_0", 90); // a retried webhook is not charged twice
   assert.equal(fresh().walletNaira, 100);
   let usage = (await owner.req("/api/business")).body.usage;
   assert.equal(usage.mode, "message_only");
@@ -135,9 +137,9 @@ test("2. billing: minutes run out, wallet pays, then the AI drops to message-onl
   await paystackWebhook(topup.body.reference, 5000);
   usage = (await owner.req("/api/business")).body.usage;
   assert.equal(usage.mode, "full");
-  assert.equal(usage.walletMinutes, 17);
+  assert.equal(usage.walletChats, 34);
   const ledger = (await owner.req("/api/billing/ledger")).body;
-  assert.ok(ledger.some((l: any) => l.amount_naira === -900));
+  assert.equal(ledger.filter((l: any) => l.amount_naira === -150).length, 6);
 });
 
 test("7. payment link during the call, paid via Paystack", async () => {

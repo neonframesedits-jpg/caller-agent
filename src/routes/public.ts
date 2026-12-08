@@ -5,6 +5,7 @@ import { config } from "../config.js";
 import * as db from "../db.js";
 import { DemoUnavailable, demoAgentId, demoConfigured, startDemoCall } from "../demo.js";
 import { normalizePhone } from "../phone.js";
+import { DEMO_CODE, sharedLink } from "../shared-line.js";
 
 export const publicRouter = Router();
 
@@ -25,12 +26,18 @@ function allow(req: Request): boolean {
   return h.count <= MAX_PER_WINDOW;
 }
 
+function whatsappDemoLink(): string | null {
+  const demo = db.getBusinessByShareCode(DEMO_CODE);
+  return demo ? sharedLink(demo) : null;
+}
+
 publicRouter.get("/public-config", (_req, res) => {
   res.json({
     signupsOpen: config.signupsOpen,
     waitlistCount: db.waitlistCount(),
     demoAvailable: demoConfigured() && !!demoAgentId(),
     demoMaxSeconds: config.demo.maxCallSeconds,
+    whatsappDemoLink: whatsappDemoLink(),
   });
 });
 

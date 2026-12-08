@@ -1,5 +1,30 @@
 # Pickam on WhatsApp
 
+## The shared line (start here: one number for every business)
+
+Pickam is **text-first**. Customers chat or send voice notes on WhatsApp, and Ada replies in text. **One WhatsApp number serves every business.** Each business gets its own link and QR code, which opens WhatsApp with its code already typed, e.g. *"Hi Mama Tee's Kitchen (MTK42) 👋"*. Ada reads the code and answers as that business. If a customer messages without a code, Ada asks which business they want.
+
+**One-time setup:**
+1. On **Railway → Variables**, add `SHARED_WHATSAPP_NUMBER` = your WhatsApp number (e.g. `+2349138233190`). Railway restarts.
+2. In the Railway logs you should see **"Shared WhatsApp agent ready"**. Pickam creates the agent **"Pickam WhatsApp (all businesses)"** in your ElevenLabs account, and a demo kitchen (code `DEMO`).
+3. In **ElevenLabs → WhatsApp**, click your number:
+   - set **Agent** to **Pickam WhatsApp (all businesses)**
+   - turn **Enable messaging** on
+   - turn **Enable audio message response** off (replies stay as text, which is cheaper)
+4. In **Meta WhatsApp Manager → Call settings**, leave calling **off**.
+5. Test: open your landing page and tap **"Chat with Ada on WhatsApp"**. It opens a chat with code `DEMO`, and Ada answers as the demo kitchen.
+
+**How businesses get live:** they sign up at `/app` and finish the setup. Their link and QR code are ready immediately on **More → Your WhatsApp line**. There's nothing for you to do per business.
+
+**Good to know:**
+- **Billing is per customer chat** (one conversation, however many messages).
+- Meta gives about **1,000 free replies a month per number**. Because the line is shared, those 1,000 are shared too. After that, Meta charges a few naira per reply; reports for Nigeria say about ₦14. The plans are priced to stay profitable even then.
+- A busy business can later get **its own number** (Twilio or SIM). Assign it on `/admin` the way described below. A business with its own number stops using the shared line.
+
+---
+
+## Own line per business (optional, for later)
+
 Customers reach Ada on WhatsApp: **chat, voice note or WhatsApp call**. That's free for them on data, with no airtime and no call forwarding. Each business gets its own **WhatsApp order line**, a number where Ada answers.
 
 ## How a business gets live

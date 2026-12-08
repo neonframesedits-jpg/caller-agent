@@ -76,6 +76,7 @@ test("public config reflects SIGNUPS_OPEN", async () => {
 });
 
 test("live demo: agent is created once with auth on, calls are capped per visitor and per day", async () => {
+  config.demo.enabled = true;
   const { ensureDemoAgent, buildDemoAgentConfig } = await import("../src/demo.js");
   const { mock, callsTo } = await import("./helpers.js");
   mock(/convai\/conversation\/get-signed-url/, () => ({ signed_url: "wss://api.elevenlabs.io/demo-signed" }));

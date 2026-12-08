@@ -7,6 +7,7 @@ import * as db from "./db.js";
 import { syncAgent } from "./elevenlabs.js";
 import { alertAdmin, alertOwner } from "./notify.js";
 import { normalizePhone } from "./phone.js";
+import { ensureShareCode, sharedLineOn, sharedLink, sharedNumber } from "./shared-line.js";
 
 /** wa.me link that opens a chat with the business, with a friendly first message filled in. */
 export function whatsappLink(number: string, businessName: string): string {
@@ -15,21 +16,28 @@ export function whatsappLink(number: string, businessName: string): string {
 }
 
 export function whatsappInfo(b: db.Business) {
+  // A business with its own line keeps it; everyone else uses the shared line with their code.
+  if (!b.whatsappNumber && sharedLineOn() && b.name) {
+    return { number: sharedNumber(), link: sharedLink(b), requested: false, shared: true, code: ensureShareCode(b) };
+  }
   return {
     number: b.whatsappNumber,
     link: b.whatsappNumber ? whatsappLink(b.whatsappNumber, b.name || "you") : null,
     requested: !!b.whatsappRequestedAt && !b.whatsappNumber,
+    shared: false,
+    code: null,
   };
 }
 
 export async function whatsappQrSvg(b: db.Business): Promise<string> {
-  if (!b.whatsappNumber) throw new Error("No WhatsApp line yet");
-  return QRCode.toString(whatsappLink(b.whatsappNumber, b.name || "you"), { type: "svg", margin: 2, color: { dark: "#052e1b", light: "#ffffff" } });
+  const link = whatsappInfo(b).link;
+  if (!link) throw new Error("No WhatsApp line yet");
+  return QRCode.toString(link, { type: "svg", margin: 2, color: { dark: "#052e1b", light: "#ffffff" } });
 }
 
 /** The owner asks for a WhatsApp line. Pickam staff are told. Safe to call twice. */
 export async function requestWhatsAppLine(b: db.Business) {
-  if (b.whatsappNumber || b.whatsappRequestedAt) return;
+  if (b.whatsappNumber || b.whatsappRequestedAt || sharedLineOn()) return;
   db.setBusinessFields(b.id, { whatsapp_requested_at: new Date().toISOString() });
   await alertAdmin(`${b.name || "A new business"} (${b.ownerPhone || b.ownerEmail}) is waiting for a WhatsApp line.`);
 }

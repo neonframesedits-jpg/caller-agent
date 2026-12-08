@@ -3,7 +3,8 @@
 import express, { Router } from "express";
 import { config } from "../config.js";
 import { applySuccessfulCharge, recordFinishedCall } from "../billing.js";
-import { getBusinessByAgentId } from "../db.js";
+import { getBusiness, getBusinessByAgentId, getConversationLink } from "../db.js";
+import { sharedAgentId } from "../shared-line.js";
 import { verifyWebhookSignature } from "../elevenlabs.js";
 import { alertOwner } from "../notify.js";
 import { handleInboundWhatsApp } from "../owner-inbox.js";
@@ -26,13 +27,15 @@ webhooksRouter.post("/elevenlabs/post-call", rawText, async (req, res) => {
     return;
   }
   const data = event.data ?? {};
-  const business = getBusinessByAgentId(data.agent_id);
+  // The shared WhatsApp agent serves many businesses: look up which one this conversation was with.
+  const link = data.agent_id && data.agent_id === sharedAgentId() ? getConversationLink(data.conversation_id) : undefined;
+  const business = link ? getBusiness(link.business_id) : getBusinessByAgentId(data.agent_id);
   if (!business) {
     res.json({ ignored: "unknown agent" });
     return;
   }
   const summary: string = data.analysis?.transcript_summary ?? "";
-  const customerPhone: string = data.metadata?.phone_call?.external_number ?? "";
+  const customerPhone: string = data.metadata?.phone_call?.external_number || link?.customer_phone || "";
   await recordFinishedCall(business, {
     conversationId: data.conversation_id,
     customerPhone,

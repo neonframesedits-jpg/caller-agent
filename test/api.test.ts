@@ -84,7 +84,7 @@ test("full call flow: lookup, order, escalate, owner answers, AI learns", async 
   assert.match(learned.answers[0].answer, /events up to 500 guests/);
 });
 
-test("post-call webhook stores the call and counts minutes", async () => {
+test("post-call webhook stores the conversation and counts it as one chat", async () => {
   const body = JSON.stringify({
     type: "post_call_transcription",
     data: {
@@ -102,7 +102,7 @@ test("post-call webhook stores the call and counts minutes", async () => {
   const calls = (await owner.req("/api/calls")).body;
   assert.equal(calls[0].summary, "Chidi ordered 2 jollof.");
   const { usage } = (await owner.req("/api/business")).body;
-  assert.equal(usage.minutesUsed, 2);
+  assert.equal(usage.chatsUsed, 1);
 });
 
 test("settings validation rejects bad input", async () => {

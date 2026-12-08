@@ -20,7 +20,7 @@ From the Pidgin *"Abeg, pick am!"*, what every Nigerian shouts when a phone is r
 2. Run a trademark search at the Nigerian Trademarks Registry (class 9 for software, class 38 for telecoms, class 42 for SaaS).
 3. Secure the domains (`pickam.ng`, `pickam.com.ng`, `pickam.app`) and the Instagram, TikTok and X handles.
 
-## What it costs us to run (per minute of call)
+## Voice calls: what they would cost (calls are paused for now)
 
 Rates as of October 2026, at about ₦1,380 per US dollar (parallel market):
 
@@ -37,50 +37,35 @@ An average customer call is 1.5–2.5 minutes, so **one answered call costs us a
 
 > ⚠️ Our costs are in dollars but we charge in naira. If the naira weakens, margins shrink, so review prices every quarter, and the terms of service must allow it.
 
-## Pricing
+## Pricing (text-first, per customer chat)
 
-Nigerians are used to prepaid (airtime, data, electricity units), so there are two ways to pay: **monthly plans** and a **pay-as-you-go wallet**.
+Pickam answers WhatsApp **chats and voice notes** in text. Calls are dropped for now. Billing is per **customer chat**: one conversation, however many messages it takes.
 
-| Plan | Price / month | Included minutes | ≈ Calls | Extra minutes | For |
-|---|---|---|---|---|---|
-| **Free trial** | ₦0 (14 days) | 20 | ~10 | n/a | Everyone, to try it |
-| **Pay-as-you-go** | ₦5,000 line fee | n/a | n/a | ₦350/min from wallet | Seasonal or occasional sellers |
-| **Starter** | **₦20,000** (₦667/day) | 60 | ~30 | ₦300/min | Home kitchens, Instagram vendors, one-person businesses |
-| **Business** ⭐ | **₦45,000** (₦1,500/day) | 180 | ~90 | ₦250/min | Shops, salons, pharmacies, small restaurants, real-estate agents |
-| **Pro** | **₦120,000** | 550 | ~275 | ₦220/min | Busy restaurants, clinics, logistics, schools, multi-branch |
-| **Enterprise** | from ₦300,000 | custom | custom | custom | Chains, hospitals, estates; custom voice, integrations, SLA |
-
-**Launch offer: "Founding 100".** The first 100 businesses to buy a plan get their **first month at half price** (Starter ₦10,000, Business ₦22,500, Pro ₦60,000). Renewals are full price. It's built into checkout, and `FOUNDING_SLOTS` changes the number (0 turns it off). Worst case it costs a few thousand naira per business for one month, which is cheap customer acquisition and gives a real reason to "join now" in TikTok videos.
-
-Later: annual billing with 2 months free (pay for 10, get 12). Collect payment with Paystack (card, transfer, USSD).
-
-**Why customers will pay this:** a receptionist in Lagos costs ₦70,000–150,000 a month, works 8–10 hours, and still misses calls. A single missed jollof order is ₦3,000–10,000 of lost revenue. If Pickam saves 5–7 orders a month, Starter has paid for itself. It also answers at 11pm, on Sundays, and while the owner is driving or cooking.
-
-### Margins
-
-At about ₦130 per minute of call cost, plus about ₦6,000 a month per business for the number and SMS:
-
-| Plan | Cost if all minutes are used | Margin | Cost at typical use (60%) | Margin |
+| Plan | Price / month | Chats included | Extra chats | For |
 |---|---|---|---|---|
-| Starter ₦20k | ₦13,800 | 31% | ₦10,700 | 47% |
-| Business ₦45k | ₦29,400 | 35% | ₦20,000 | 55% |
-| Pro ₦120k | ₦77,500 | 35% | ₦48,900 | 59% |
-| Extra minutes | ₦130/min | 41–57% | | |
+| **Free trial** | ₦0 (14 days) | 15 | n/a | Everyone, to try it |
+| **Pay-as-you-go** | ₦1,000 | 0 | ₦150 each from wallet | Seasonal or occasional sellers |
+| **Mini** | **₦3,000** (₦100/day) | 20 | ₦150 | Just starting out |
+| **Starter** | **₦7,500** (₦250/day) | 60 | ₦150 | Home kitchens, Instagram vendors |
+| **Business** ⭐ | **₦15,000** (₦500/day) | 120 | ₦130 | Shops, salons, pharmacies, restaurants |
+| **Pro** | **₦35,000** | 300 | ₦120 | Busy restaurants, clinics, schools |
 
-Changes from the first draft:
-- Business and Pro minutes were trimmed and Pro was raised to ₦120,000, so no plan drops below about 30% margin even when every minute is used.
-- The trial went from 30 to 20 minutes, which caps the cost of a free trial at about ₦5,000.
+The **Founding 100** offer (first month half price) still applies, and is built into checkout.
 
-### Website demo ("Talk to Ada") costs
+### What a chat costs us
 
-Each demo call costs ElevenLabs minutes, about ₦130 a minute. Calls are capped at 2 minutes, 3 per visitor per hour, and **50 a day** by default. Worst case that's about ₦13,000 a day; most demo calls last about a minute. Change the cap with `DEMO_DAILY_CALL_LIMIT` to match your budget, and raise it on days a video is blowing up. Set `DEMO_ENABLED=false` to switch the demo off.
+| Cost | Per chat (about 5 replies) |
+|---|---|
+| Meta WhatsApp replies | ₦0 within the ~1,000 free a month on the shared number; up to ~₦70 after that (reported ₦14/reply for Nigeria, unconfirmed) |
+| ElevenLabs (AI text replies, voice-note transcription) | A few naira. Check your ElevenLabs usage page after the first week |
+| Phone number | ₦0 extra: one shared number for everyone |
 
-**Missed-call mode is what makes the margins work.** Most owners will use call forwarding so Pickam only answers the calls they miss. That keeps minutes low, prices affordable and margins healthy.
+**Worst case, about ₦80 per chat.** Every plan charges ₦117 or more per included chat, so the margin stays above about 30% even if Meta bills every reply. While usage is inside Meta's free 1,000, the margin is close to 90%.
 
-**How margins grow over time:**
-1. ElevenLabs volume and enterprise pricing as minutes grow.
-2. A cheaper voice pipeline for the Starter plan (separate speech-to-text, LLM and TTS) at about $0.03–0.05/min. ElevenLabs stays on paid tiers as the "premium voice".
-3. Capping call length (default 5 minutes), which stops runaway costs from pranks or long chats.
+**Keep costs down:**
+- Ada is told to answer in **short messages** (fewer replies means a lower Meta bill).
+- **Audio replies are off**, since text is cheaper than voice.
+- After the first week, check real costs on ElevenLabs' usage page and in WhatsApp Manager's billing, then adjust prices in `src/plans.ts`.
 
 ## Who to sell to first
 

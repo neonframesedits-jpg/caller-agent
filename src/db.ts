@@ -95,6 +95,8 @@ export interface Business {
   whatsappNumber: string | null;
   /** When the owner asked for a WhatsApp line (cleared once it's assigned). */
   whatsappRequestedAt: string | null;
+  /** Short code in the business's link on the shared WhatsApp line, e.g. "MTK42". */
+  shareCode: string | null;
   paystackSubaccount: string | null;
   payoutAccountName: string | null;
   onboarded: boolean;
@@ -294,6 +296,15 @@ export function openDb(path: string): DatabaseSync {
   ensureColumn(db, "businesses", "owner_email", "owner_email TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, "businesses", "whatsapp_number", "whatsapp_number TEXT");
   ensureColumn(db, "businesses", "whatsapp_requested_at", "whatsapp_requested_at TEXT");
+  ensureColumn(db, "businesses", "share_code", "share_code TEXT");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS businesses_share_code ON businesses(share_code) WHERE share_code IS NOT NULL");
+  // On the shared WhatsApp line, which business each conversation is with (for post-conversation webhooks).
+  db.exec(`CREATE TABLE IF NOT EXISTS conversation_business (
+    conversation_id TEXT PRIMARY KEY,
+    business_id TEXT NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    customer_phone TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS businesses_owner_email ON businesses(owner_email) WHERE owner_email != ''");
   return db;
 }
@@ -332,6 +343,7 @@ function toBusiness(row: Row | undefined): Business | null {
     phoneNumber: row.phone_number,
     whatsappNumber: row.whatsapp_number ?? null,
     whatsappRequestedAt: row.whatsapp_requested_at ?? null,
+    shareCode: row.share_code ?? null,
     paystackSubaccount: row.paystack_subaccount,
     payoutAccountName: row.payout_account_name,
     onboarded: row.onboarded === 1,
@@ -375,6 +387,8 @@ export const getBusinessByAgentId = (agentId: string) =>
   toBusiness(getDb().prepare("SELECT * FROM businesses WHERE agent_id = ?").get(agentId) as Row);
 export const getBusinessByOwnerPhone = (phone: string) =>
   toBusiness(getDb().prepare("SELECT * FROM businesses WHERE owner_phone = ? AND owner_phone != ''").get(phone) as Row);
+export const getBusinessByShareCode = (code: string) =>
+  toBusiness(getDb().prepare("SELECT * FROM businesses WHERE share_code = ?").get(code.trim().toUpperCase()) as Row);
 export const getBusinessByOwnerEmail = (email: string) =>
   toBusiness(getDb().prepare("SELECT * FROM businesses WHERE owner_email = ? AND owner_email != ''").get(email) as Row);
 export const listBusinesses = () => (getDb().prepare("SELECT * FROM businesses").all() as Row[]).map((r) => toBusiness(r)!);
@@ -424,6 +438,7 @@ export function setBusinessFields(
     owner_email: string;
     whatsapp_number: string | null;
     whatsapp_requested_at: string | null;
+    share_code: string;
   }>,
 ) {
   const keys = Object.keys(fields);
@@ -681,17 +696,13 @@ export const getCall = (businessId: string, conversationId: string) => {
   return row ? { ...row, transcript: JSON.parse(row.transcript_json) } : undefined;
 };
 
-/** Billable minutes since the given time, excluding one call. Each call is rounded up to the next full minute. */
-export function minutesUsedSince(businessId: string, sinceIso: string, excludeConversationId = ""): number {
-  // created_at uses SQLite's "YYYY-MM-DD HH:MM:SS" (UTC); compare in the same format.
+/** Customer conversations (chats or calls) since the given time, excluding one. Each counts as one chat. */
+export function chatsUsedSince(businessId: string, sinceIso: string, excludeConversationId = ""): number {
   const since = sinceIso.replace("T", " ").slice(0, 19);
   const row = getDb()
-    .prepare(
-      `SELECT COALESCE(SUM((duration_secs + 59) / 60), 0) AS minutes FROM calls
-       WHERE business_id = ? AND created_at >= ? AND conversation_id != ?`,
-    )
+    .prepare("SELECT COUNT(*) AS n FROM calls WHERE business_id = ? AND created_at >= ? AND conversation_id != ?")
     .get(businessId, since, excludeConversationId) as Row;
-  return Number(row.minutes);
+  return Number(row.n);
 }
 
 /** Calls, orders and escalations created in a UTC time range, for the daily summary. */
@@ -868,3 +879,17 @@ export const listPushSubscriptions = (businessId: string): PushSubscriptionRow[]
   }));
 
 export const deletePushSubscription = (endpoint: string) => getDb().prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").run(endpoint);
+
+// ---- Shared WhatsApp line: conversation -> business ----------------------------------------------
+
+/** Remember which business a shared-line conversation is with. The first business named wins. */
+export function linkConversation(conversationId: string, businessId: string, customerPhone = "") {
+  getDb()
+    .prepare("INSERT OR IGNORE INTO conversation_business (conversation_id, business_id, customer_phone) VALUES (?, ?, ?)")
+    .run(conversationId, businessId, customerPhone);
+}
+
+export const getConversationLink = (conversationId: string) =>
+  getDb().prepare("SELECT business_id, customer_phone FROM conversation_business WHERE conversation_id = ?").get(conversationId) as
+    | { business_id: string; customer_phone: string }
+    | undefined;

@@ -29,7 +29,7 @@ test("WhatsApp is the default: finishing setup requests a line, no phone number 
   const c = await signUp("kemi@example.com");
   const me = (await c.req("/api/business")).body;
   assert.equal(me.business.settings.channel, "whatsapp");
-  assert.deepEqual(me.whatsapp, { number: null, link: null, requested: false });
+  assert.deepEqual(me.whatsapp, { number: null, link: null, requested: false, shared: false, code: null });
 
   await c.req("/api/business", "PUT", { profile: { name: "Kemi's Closet" } });
   const done = await c.req("/api/onboarding/complete", "POST");

@@ -1,25 +1,29 @@
-// Subscription plans and the rules for when the AI may answer in full. See docs/BUSINESS.md for the pricing maths.
+// Subscription plans, billed per customer chat, and the rules for when the AI may answer in full.
+// See docs/BUSINESS.md for the pricing maths.
 import type { Business } from "./db.js";
-import { minutesUsedSince } from "./db.js";
+import { chatsUsedSince } from "./db.js";
 
 export interface Plan {
   id: string;
   name: string;
   priceNaira: number;
-  includedMinutes: number;
-  /** Charged from the wallet once included minutes are used up. */
-  overagePerMinuteNaira: number;
+  /** Customer conversations included each 30 days. */
+  includedChats: number;
+  /** Charged from the wallet per chat once included chats are used up. */
+  overagePerChatNaira: number;
   purchasable: boolean;
 }
 
 export const PLAN_DAYS = 30;
 
+// Priced so each chat stays profitable even if Meta bills every reply (about ₦14 each, ~5 replies a chat).
 export const PLANS: Record<string, Plan> = {
-  trial: { id: "trial", name: "Free trial", priceNaira: 0, includedMinutes: 20, overagePerMinuteNaira: 350, purchasable: false },
-  payg: { id: "payg", name: "Pay-as-you-go", priceNaira: 5_000, includedMinutes: 0, overagePerMinuteNaira: 350, purchasable: true },
-  starter: { id: "starter", name: "Starter", priceNaira: 20_000, includedMinutes: 60, overagePerMinuteNaira: 300, purchasable: true },
-  business: { id: "business", name: "Business", priceNaira: 45_000, includedMinutes: 180, overagePerMinuteNaira: 250, purchasable: true },
-  pro: { id: "pro", name: "Pro", priceNaira: 120_000, includedMinutes: 550, overagePerMinuteNaira: 220, purchasable: true },
+  trial: { id: "trial", name: "Free trial", priceNaira: 0, includedChats: 15, overagePerChatNaira: 150, purchasable: false },
+  payg: { id: "payg", name: "Pay-as-you-go", priceNaira: 1_000, includedChats: 0, overagePerChatNaira: 150, purchasable: true },
+  mini: { id: "mini", name: "Mini", priceNaira: 3_000, includedChats: 20, overagePerChatNaira: 150, purchasable: true },
+  starter: { id: "starter", name: "Starter", priceNaira: 7_500, includedChats: 60, overagePerChatNaira: 150, purchasable: true },
+  business: { id: "business", name: "Business", priceNaira: 15_000, includedChats: 120, overagePerChatNaira: 130, purchasable: true },
+  pro: { id: "pro", name: "Pro", priceNaira: 35_000, includedChats: 300, overagePerChatNaira: 120, purchasable: true },
 };
 
 export const planFor = (id: string) => PLANS[id] ?? PLANS.trial;
@@ -34,11 +38,11 @@ export interface Usage {
   plan: Plan;
   active: boolean;
   expiresAt: string;
-  minutesUsed: number;
-  minutesLeft: number;
+  chatsUsed: number;
+  chatsLeft: number;
   walletNaira: number;
-  /** Extra minutes the wallet can still pay for. */
-  walletMinutes: number;
+  /** Extra chats the wallet can still pay for. */
+  walletChats: number;
   mode: ServiceMode;
   reason: string | null;
 }
@@ -46,34 +50,32 @@ export interface Usage {
 export function usageFor(b: Business, now = new Date()): Usage {
   const plan = planFor(b.plan);
   const active = new Date(b.planExpiresAt) > now;
-  const minutesUsed = minutesUsedSince(b.id, b.periodStart);
-  const minutesLeft = active ? Math.max(0, plan.includedMinutes - minutesUsed) : 0;
-  const walletMinutes = Math.max(0, Math.floor(b.walletNaira / plan.overagePerMinuteNaira));
+  const chatsUsed = chatsUsedSince(b.id, b.periodStart);
+  const chatsLeft = active ? Math.max(0, plan.includedChats - chatsUsed) : 0;
+  const walletChats = Math.max(0, Math.floor(b.walletNaira / plan.overagePerChatNaira));
   let reason: string | null = null;
   if (!active) reason = b.plan === "trial" ? "Your free trial has ended." : "Your plan has expired.";
-  else if (minutesLeft === 0 && walletMinutes === 0) reason = "Your minutes are finished and your wallet is empty.";
+  else if (chatsLeft === 0 && walletChats === 0) reason = "Your chats for this month are used up and your wallet is empty.";
   return {
     plan,
     active,
     expiresAt: b.planExpiresAt,
-    minutesUsed,
-    minutesLeft,
+    chatsUsed,
+    chatsLeft,
     walletNaira: b.walletNaira,
-    walletMinutes,
+    walletChats,
     mode: reason ? "message_only" : "full",
     reason,
   };
 }
 
 /**
- * Work out what one finished call costs the wallet.
- * Minutes inside the plan are free; the rest is charged at the plan's overage rate.
- * Calls taken while the plan has expired are charged entirely at the overage rate.
+ * What one finished chat costs the wallet: nothing while the plan still has chats left,
+ * otherwise the plan's per-chat rate (always the rate once the plan has expired).
  */
-export function callCharge(b: Business, callMinutes: number, minutesUsedBefore: number, now = new Date()) {
+export function chatCharge(b: Business, chatsUsedBefore: number, now = new Date()) {
   const plan = planFor(b.plan);
   const active = new Date(b.planExpiresAt) > now;
-  const includedLeft = active ? Math.max(0, plan.includedMinutes - minutesUsedBefore) : 0;
-  const overageMinutes = Math.max(0, callMinutes - includedLeft);
-  return { overageMinutes, chargeNaira: overageMinutes * plan.overagePerMinuteNaira, includedLeftAfter: Math.max(0, includedLeft - callMinutes) };
+  const included = active && chatsUsedBefore < plan.includedChats;
+  return { chargeNaira: included ? 0 : plan.overagePerChatNaira, includedLeftAfter: active ? Math.max(0, plan.includedChats - chatsUsedBefore - 1) : 0 };
 }

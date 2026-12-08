@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pickam: the AI that answers your WhatsApp orders</title>
-<meta name="description" content="Pickam answers your customers' WhatsApp chats, voice notes and calls in a natural Nigerian voice, takes orders, sends payment links and only pings you when it needs you.">
+<meta name="description" content="Pickam answers your customers' WhatsApp chats and voice notes 24/7, like a Nigerian customer-care person. It takes orders, sends payment links and only pings you when it needs you.">
 <meta name="theme-color" content="#052e1b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pickam: your customers WhatsApp, Ada picks am">
@@ -160,7 +160,7 @@
   .feature p { margin: 0; color: var(--muted); }
 
   /* Pricing */
-  .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px; align-items: stretch; }
+  .plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 48px; align-items: stretch; }
   @media (max-width: 980px) { .plans { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
   .plan { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; position: relative; }
@@ -282,14 +282,16 @@
     <div>
       <div class="pill">🇳🇬 Made for Nigerian businesses</div>
       <h1>Your customers WhatsApp.<br><em>Ada picks am.</em></h1>
-      <p class="lead">Pickam is the AI receptionist that answers your customers' <b>WhatsApp chats, voice notes and calls</b> in a warm, natural voice, 24/7. She answers questions, takes orders, sends payment links, and only pings you when she really needs you.</p>
+      <p class="lead">Pickam is the AI assistant that answers your customers' <b>WhatsApp chats and voice notes</b>, 24/7, like your best customer-care person. She answers questions, takes orders, sends payment links, and only pings you when she really needs you.</p>
       <div class="cta-row">
+        <a class="btn js-wa-demo" hidden target="_blank" rel="noopener" style="background:#25d366;color:#04170c;box-shadow:0 10px 30px -10px rgba(37,211,102,.6)">💬 Chat with Ada on WhatsApp</a>
         <button class="btn btn-lime js-talk" type="button" hidden><span class="live-dot"></span> Talk to Ada now</button>
         <a class="btn btn-primary js-cta" href="#join">Get early access. It's free</a>
-        <a class="btn btn-ghost js-watch" href="#demo">▶ Watch Ada answer a call</a>
+        <a class="btn btn-ghost js-watch" href="#demo">▶ Watch Ada take an order</a>
       </div>
+      <p class="js-wa-note" hidden style="margin:14px 0 0;color:rgba(255,255,255,.65);font-size:14px">💬 Order jollof from our demo kitchen, in English or Pidgin. Ada replies in seconds.</p>
       <p class="js-talk-note" hidden style="margin:14px 0 0;color:rgba(255,255,255,.65);font-size:14px">🎙️ Real voice call in your browser. Try ordering jollof in Pidgin.</p>
-      <div class="trust"><span>Works on WhatsApp</span><span>Replies with voice notes</span><span>English &amp; Pidgin</span></div>
+      <div class="trust"><span>Works on WhatsApp</span><span>Understands voice notes</span><span>English &amp; Pidgin</span></div>
     </div>
     <div class="phone" aria-hidden="true"><div class="screen" id="heroPhone"></div></div>
   </div>
@@ -306,8 +308,8 @@
   <div class="wrap">
     <div class="reveal">
       <span class="eyebrow">See it work</span>
-      <h2>Real calls. Handled like your best staff.</h2>
-      <p class="lead" style="margin-top:16px">Pick a business and watch Ada take the call. She only uses the prices and answers <em>you</em> give her. No guessing.</p>
+      <h2>Real customers. Handled like your best staff.</h2>
+      <p class="lead" style="margin-top:16px">Pick a business and watch Ada handle a customer. She only uses the prices and answers <em>you</em> give her. No guessing.</p>
       <div class="tabs" role="tablist" aria-label="Example businesses">
         <button class="tab" role="tab" aria-selected="true" data-demo="food">🍛 Jollof vendor</button>
         <button class="tab" role="tab" aria-selected="false" data-demo="fashion">👗 Fashion</button>
@@ -327,9 +329,9 @@
   <div class="wrap">
     <div class="calc reveal">
       <div>
-        <span class="eyebrow" style="color:var(--lime)">Missed-call calculator</span>
-        <h2 style="margin-top:10px">How much are missed calls costing you?</h2>
-        <label for="missed">Calls you miss in a day: <output id="missedOut">5</output></label>
+        <span class="eyebrow" style="color:var(--lime)">Missed-customer calculator</span>
+        <h2 style="margin-top:10px">How much are slow replies costing you?</h2>
+        <label for="missed">Customers you reply to late (or never) in a day: <output id="missedOut">5</output></label>
         <input type="range" id="missed" min="1" max="30" value="5">
         <label>Your average order</label>
         <div class="chips" role="group" aria-label="Average order">
@@ -342,8 +344,8 @@
       <div class="loss">
         <p>Every month you could be losing</p>
         <div class="big" id="lossOut">₦0</div>
-        <p>to customers who called, nobody picked, and they bought from someone else.</p>
-        <div class="vs">Pickam Starter is <strong>₦20,000/month</strong>. <span id="multiple"></span></div>
+        <p>to customers who messaged, waited too long for a reply, and bought from someone else.</p>
+        <div class="vs">Pickam Starter is <strong>₦7,500/month</strong>. <span id="multiple"></span></div>
         <p class="fine">Assumes half of missed callers would have ordered, over 26 working days.</p>
       </div>
     </div>
@@ -357,7 +359,7 @@
     <div class="steps" style="text-align:left">
       <div class="step reveal"><h3>Sign up with your number</h3><p>No app, no laptop. Enter your phone number, tell us what you sell, and add your prices.</p></div>
       <div class="step reveal"><h3>Teach Ada your business</h3><p>Answer a few common questions, or just send Ada a WhatsApp voice note: <em>"We no dey deliver on Sundays."</em> She learns it.</p></div>
-      <div class="step reveal"><h3>Share your WhatsApp line</h3><p>You get a WhatsApp order line with a link and QR code. Put it in your Instagram bio, WhatsApp status and flyers. Customers chat, voice-note or call, and Ada answers.</p></div>
+      <div class="step reveal"><h3>Share your WhatsApp line</h3><p>You get a WhatsApp order link and QR code. Put it in your Instagram bio, WhatsApp status and flyers. Customers tap it, chat or send a voice note, and Ada answers.</p></div>
     </div>
   </div>
 </section>
@@ -370,9 +372,9 @@
       <div class="feature reveal"><div class="ic">🛒</div><h3>Takes orders</h3><p>Reads the order back, adds up the total in naira, and texts the customer a payment link. You get "Order paid ✅".</p></div>
       <div class="feature reveal"><div class="ic">🗣️</div><h3>Speaks like us</h3><p>Clear Nigerian English, and Pidgin when the customer speaks Pidgin. Warm, polite, never robotic.</p></div>
       <div class="feature reveal"><div class="ic">🔔</div><h3>Pings you only when needed</h3><p>A discount request, a complaint, a big order? Ada promises a callback and pings your WhatsApp. Urgent ones ring until you answer.</p></div>
-      <div class="feature reveal"><div class="ic">📞</div><h3>Voice notes, both ways</h3><p>Customers send voice notes in English or Pidgin. Ada understands them, and replies with a voice note in her warm, natural voice.</p></div>
+      <div class="feature reveal"><div class="ic">📞</div><h3>Understands voice notes</h3><p>Customers send voice notes in English or Pidgin. Ada understands them and replies in seconds, any time of day or night.</p></div>
       <div class="feature reveal"><div class="ic">🧠</div><h3>Gets smarter every day</h3><p>Every answer you give is saved, so Ada handles that question herself next time. Sold out? Text "sold out jollof".</p></div>
-      <div class="feature reveal"><div class="ic">📊</div><h3>Daily summary</h3><p>Every morning on WhatsApp: calls, orders, naira made, and what customers asked that Ada couldn't answer.</p></div>
+      <div class="feature reveal"><div class="ic">📊</div><h3>Daily summary</h3><p>Every morning: chats, orders, naira made, and what customers asked that Ada couldn't answer.</p></div>
     </div>
   </div>
 </section>
@@ -383,12 +385,13 @@
     <h2 style="margin-top:10px">Cheaper than one missed order a week.</h2>
     <div class="founding"><span>🔥 Founding 100: your first month is <b>half price</b></span></div>
     <div class="plans" style="text-align:left">
-      <div class="plan reveal"><h3>Pay-as-you-go</h3><p class="for">For seasonal and occasional sellers</p><div class="price">₦5,000<small>/month</small></div><ul><li>Your Pickam number</li><li>₦350 per minute from your wallet</li><li>Top up like airtime</li></ul></div>
-      <div class="plan reveal"><h3>Starter</h3><p class="for">Home kitchens and Instagram vendors</p><div class="price">₦20,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">Just ₦667 a day</p><ul><li>60 minutes (~30 calls)</li><li>Orders &amp; payment links</li><li>WhatsApp alerts</li><li>Extra minutes ₦300</li></ul></div>
-      <div class="plan popular reveal"><span class="tag">Most popular</span><h3>Business</h3><p class="for">Shops, salons, pharmacies, restaurants</p><div class="price">₦45,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">₦1,500 a day</p><ul><li>180 minutes (~90 calls)</li><li>Everything in Starter</li><li>Answers WhatsApp calls</li><li>Extra minutes ₦250</li></ul></div>
-      <div class="plan reveal"><h3>Pro</h3><p class="for">Busy restaurants, clinics, schools</p><div class="price">₦120,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">Less than a receptionist's salary</p><ul><li>550 minutes (~275 calls)</li><li>Everything in Business</li><li>Priority support</li><li>Extra minutes ₦220</li></ul></div>
+      <div class="plan reveal"><h3>Pay-as-you-go</h3><p class="for">For seasonal and occasional sellers</p><div class="price">₦1,000<small>/month</small></div><ul><li>₦150 per customer chat</li><li>Top up like airtime</li><li>Orders &amp; payment links</li></ul></div>
+      <div class="plan reveal"><h3>Mini</h3><p class="for">Just starting out</p><div class="price">₦3,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">₦100 a day</p><ul><li>20 customer chats</li><li>Orders &amp; payment links</li><li>Extra chats ₦150</li></ul></div>
+      <div class="plan reveal"><h3>Starter</h3><p class="for">Home kitchens and Instagram vendors</p><div class="price">₦7,500<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">₦250 a day</p><ul><li>60 customer chats</li><li>Orders &amp; payment links</li><li>Alerts on your phone</li><li>Extra chats ₦150</li></ul></div>
+      <div class="plan popular reveal"><span class="tag">Most popular</span><h3>Business</h3><p class="for">Shops, salons, pharmacies, restaurants</p><div class="price">₦15,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">₦500 a day</p><ul><li>120 customer chats</li><li>Everything in Starter</li><li>Daily summary</li><li>Extra chats ₦130</li></ul></div>
+      <div class="plan reveal"><h3>Pro</h3><p class="for">Busy restaurants, clinics, schools</p><div class="price">₦35,000<small>/month</small></div><p class="for" style="min-height:0;margin:6px 0 0">Less than a day's pay for staff</p><ul><li>300 customer chats</li><li>Everything in Business</li><li>Priority support</li><li>Extra chats ₦120</li></ul></div>
     </div>
-    <p class="trial-note">Every plan starts with a <b>14-day free trial</b> (20 minutes). No card needed. Pay with card, transfer or USSD.</p>
+    <p class="trial-note">Every plan starts with a <b>14-day free trial</b> (15 chats). No card needed. Pay with card, transfer or USSD. A "chat" is one customer conversation, however many messages it takes.</p>
   </div>
 </section>
 
@@ -398,13 +401,13 @@
     <h2 style="margin-top:10px">You dey ask? We dey answer.</h2>
     <div class="faq" style="text-align:left">
       <details><summary>Will my customers know it's an AI?</summary><p>Ada introduces herself as your virtual assistant, and she's honest if anyone asks. Most customers just care that someone picked and helped them quickly. Her voice is warm and natural, not a robot.</p></details>
-      <details><summary>Do I need a new phone number?</summary><p>No SIM to buy. Pickam gives you a WhatsApp order line where Ada answers, and your personal WhatsApp stays yours. Share the line's link and QR code with customers.</p></details>
-      <details><summary>What happens when Ada doesn't know the answer?</summary><p>She never guesses. She tells the customer you'll call back within the time you choose (e.g. 10 minutes) and pings your WhatsApp. Reply with the answer and Ada calls them back, and remembers it for next time.</p></details>
+      <details><summary>Do I need a new phone number?</summary><p>No. You get your own WhatsApp order link and QR code. Customers tap it, WhatsApp opens, and Ada answers for your business. Your personal WhatsApp stays yours.</p></details>
+      <details><summary>What happens when Ada doesn't know the answer?</summary><p>She never guesses. She tells the customer you'll reply on WhatsApp shortly, and pings your phone. Tap <b>Reply on WhatsApp</b> in the Pickam app to answer them, and Ada remembers your answer for next time.</p></details>
       <details><summary>Is there an app?</summary><p>Yes, for iPhone, Android, Mac and Windows. <a href="/download" style="color:var(--green);font-weight:600">Download it here</a>, straight from this website, no app store needed. New orders, addresses and urgent callbacks pop up as notifications, even when the app is closed.</p></details>
-      <details><summary>How do customers reach Ada?</summary><p>On WhatsApp, the app everyone already uses. They chat, send a voice note, or tap call. WhatsApp calls are free for customers on data, so nobody pays for airtime.</p></details>
+      <details><summary>How do customers reach Ada?</summary><p>On WhatsApp, the app everyone already uses. They tap your link (or scan your QR code) and chat or send a voice note. It's free for them on data.</p></details>
       <details><summary>Does it work on any network?</summary><p>Yes. It works over WhatsApp, so any customer with data on MTN, Airtel, Glo or 9mobile can reach Ada.</p></details>
       <details><summary>Can Ada collect payment?</summary><p>Yes. After an order, she texts the customer a secure Paystack link (card, transfer or USSD), and the money goes straight to your bank account. You get a WhatsApp message when it's paid.</p></details>
-      <details><summary>What if my minutes finish?</summary><p>Top up your wallet like airtime. If you run out completely, Ada keeps picking your calls and takes messages for you, so no customer is ever ignored.</p></details>
+      <details><summary>What if my chats finish?</summary><p>Top up your wallet like airtime. If you run out completely, Ada keeps answering and takes messages for you, so no customer is ever ignored.</p></details>
     </div>
   </div>
 </section>
@@ -489,15 +492,15 @@ const DEMOS = {
       ["caller", "Do you have the green Ankara dress in size 14?"],
       ["ada", "Yes, size 14 is available! It's ₦18,000. Would you like it delivered?"],
       ["caller", "Can you do ₦15,000 for me?"],
-      ["ada", "I can't approve discounts myself, but I'll ask Kemi and she'll call you back within 10 minutes. Is this number okay?"],
+      ["ada", "I can't approve discounts myself, but I'll ask Kemi and she'll reply you here within 10 minutes 🙏🏾"],
       ["caller", "Yes please, thank you!"],
-      ["owner", "URGENT · Pickam", "Customer wants green Ankara size 14 for ₦15,000. Reply with your answer and Ada will call her back."],
+      ["owner", "URGENT · Pickam", "Customer wants green Ankara size 14 for ₦15,000. Tap Reply on WhatsApp to answer her."],
       ["event", "Kemi replied \"₦16,000 final\" → Ada is calling her back 📞"],
     ],
   },
   phones: {
     biz: "Chuks Gadgets", initial: "C", caller: "0906 *** 1184",
-    notes: ["Knows what's in stock and what's sold out", "Gives your address, opening hours and warranty", "Sends you a summary of every call"],
+    notes: ["Knows what's in stock and what's sold out", "Gives your address, opening hours and warranty", "Sends you a summary every morning"],
     script: [
       ["ada", "Hello, Chuks Gadgets, Computer Village! I'm Ada. How can I help?"],
       ["caller", "You get iPhone 13 UK used?"],
@@ -506,7 +509,7 @@ const DEMOS = {
       ["ada", "Yes, we accept swap. Come our shop for Computer Village, Ikeja. We open Monday to Saturday, 9am to 7pm."],
       ["caller", "Okay, I go come tomorrow."],
       ["ada", "No wahala! Ask for Chuks when you reach. Thank you for calling!"],
-      ["owner", "Pickam · Daily summary", "Yesterday: 31 calls, 6 shop visits booked, 0 missed. 2 people asked for iPhone 15 Pro."],
+      ["owner", "Pickam · Daily summary", "Yesterday: 31 chats, 6 shop visits booked, 0 missed. 2 people asked for iPhone 15 Pro."],
     ],
   },
 };
@@ -521,12 +524,12 @@ function makePlayer(screen) {
     const id = ++run, d = DEMOS[key];
     const alive = () => id === run;
     do {
-      screen.innerHTML = `<div class="call-head ringing"><div class="avatar">${d.initial}</div><div class="who">${esc(d.biz)}</div><div class="status">WhatsApp call · ${d.caller}</div></div>
+      screen.innerHTML = `<div class="call-head ringing"><div class="avatar">${d.initial}</div><div class="who">${esc(d.biz)}</div><div class="status">WhatsApp chat · ${d.caller}</div></div>
         <div class="chat"></div><div class="owner-ping"><div class="wa">💬</div><div><b></b><span></span></div></div>`;
       const head = screen.querySelector(".call-head"), chat = screen.querySelector(".chat"), ping = screen.querySelector(".owner-ping");
       await sleep(1600); if (!alive()) return;
       head.classList.remove("ringing");
-      head.querySelector(".status").innerHTML = `<i></i> Ada answered on WhatsApp · <span class="t">0:00</span>`;
+      head.querySelector(".status").innerHTML = `<i></i> Ada · online`;
       const started = Date.now(), timer = setInterval(() => { const s = Math.floor((Date.now() - started) / 1000) + 3; const t = head.querySelector(".t"); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
       for (const [who, a, b] of d.script) {
         if (!alive()) { clearInterval(timer); return; }
@@ -584,7 +587,7 @@ function calc() {
   const missed = +document.getElementById("missed").value;
   document.getElementById("missedOut").textContent = missed;
   const loss = missed * 26 * 0.5 * order;
-  const mult = loss / 20000;
+  const mult = loss / 7500;
   document.getElementById("multiple").textContent = mult >= 1.5 ? `You're losing ${Math.floor(mult)}× that every month.` : "It pays for itself with a few saved orders.";
   cancelAnimationFrame(anim);
   const from = shown, start = performance.now(), out = document.getElementById("lossOut");
@@ -620,6 +623,11 @@ fetch("/public-config").then((r) => r.json()).then((cfg) => {
   if (cfg.signupsOpen) {
     document.querySelectorAll(".js-cta").forEach((a) => { a.href = "/app"; a.textContent = "Start free trial"; });
     document.getElementById("formCard").innerHTML = `<div class="success"><h3>Pickam is open! 🎉</h3><p style="color:var(--muted)">Create your account with your phone number. Your 14-day free trial starts today.</p><a class="btn btn-primary" href="/app" style="width:100%;margin-top:16px">Start free trial</a></div>`;
+  }
+  if (cfg.whatsappDemoLink) {
+    document.querySelectorAll(".js-wa-demo").forEach((a) => { a.href = cfg.whatsappDemoLink; a.hidden = false; });
+    document.querySelectorAll(".js-wa-note").forEach((el) => (el.hidden = false));
+    document.querySelector(".hero .js-watch").hidden = true;
   }
   if (cfg.demoAvailable) {
     document.querySelectorAll(".js-talk, .js-talk-note").forEach((el) => (el.hidden = false));

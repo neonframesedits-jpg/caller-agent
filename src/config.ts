@@ -40,7 +40,8 @@ export const config = {
   },
   /** The website "Talk to Ada" demo. Each call costs ElevenLabs minutes, so it is capped. */
   demo: {
-    enabled: env("DEMO_ENABLED", "true") === "true",
+    // Off by default: Pickam is text-first now (the WhatsApp demo replaces it). Set DEMO_ENABLED=true to bring it back.
+    enabled: env("DEMO_ENABLED", "false") === "true",
     /** Use an agent you made yourself in ElevenLabs instead of the one Pickam creates. */
     agentId: env("DEMO_AGENT_ID"),
     maxCallSeconds: Number(env("DEMO_MAX_CALL_SECONDS", "120")),
@@ -68,6 +69,11 @@ export const config = {
     senderEmail: env("BREVO_SENDER_EMAIL"),
     senderName: env("BREVO_SENDER_NAME", "Pickam"),
   },
+  /**
+   * One WhatsApp number for every business (text chats). Each business's link carries its code,
+   * and the shared agent answers as that business. Leave empty to give each business its own line.
+   */
+  sharedWhatsappNumber: env("SHARED_WHATSAPP_NUMBER"),
   /** Ada's lines, comma-separated (e.g. "+2342017001111,+2342017002222"). Added to the pool at start-up. */
   poolNumbers: env("POOL_NUMBERS")
     .split(",")

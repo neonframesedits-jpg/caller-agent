@@ -48,19 +48,27 @@ export function searchFaqs(faqs: Faq[], question: string, limit = 3, minScore = 
     .slice(0, limit);
 }
 
-/** Find the product a caller most likely means ("two plates of jollof" -> "Jollof Rice"). */
+/**
+ * Find the product a customer most likely means ("two plates of jollof" -> "Jollof Rice and Chicken").
+ * The product sharing the most words with what they said wins; a tie (e.g. "rice" for jollof rice
+ * and fried rice) returns null so the assistant asks which one. Sorted by matching words, then by how
+ * much of the product's name was said.
+ */
 export function matchProduct(products: Product[], spoken: string): Product | null {
   const q = tokenize(spoken);
-  let best: Product | null = null;
-  let bestScore = 0;
-  for (const p of products) {
-    const score = overlap(tokenize(p.name), q);
-    if (score > bestScore) {
-      best = p;
-      bestScore = score;
-    }
-  }
-  return bestScore >= 0.5 ? best : null;
+  const scored = products
+    .map((p) => {
+      const name = tokenize(p.name);
+      const hits = name.filter((t) => overlap([t], q) > 0).length;
+      return { p, hits, fraction: name.length ? hits / name.length : 0 };
+    })
+    .filter((x) => x.hits > 0)
+    .sort((a, b) => b.hits - a.hits || b.fraction - a.fraction);
+  if (!scored.length) return null;
+  const [top, next] = scored;
+  // Same number of matching words is a tie, unless one product's whole name was said (e.g. "rice" vs "rice and beans").
+  if (next && next.hits === top.hits && !(top.fraction === 1 && next.fraction < 1)) return null;
+  return top.p;
 }
 
 export const formatNaira = (n: number) => `₦${n.toLocaleString("en-NG")}`;

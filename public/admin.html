@@ -55,6 +55,7 @@
 
   <section id="dash" hidden>
     <div id="storageWarn" class="card" hidden style="background:#fdecea;color:#8a1c14;margin-bottom:16px"></div>
+    <div id="sharedInfo" class="card stack" hidden style="margin-bottom:16px"></div>
     <div class="stats">
       <div class="card stat"><b id="sBiz">0</b><span class="muted small">Businesses</span></div>
       <div class="card stat"><b id="sWaiting">0</b><span class="muted small">Waiting for WhatsApp line</span></div>
@@ -103,9 +104,13 @@ $("key").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); })
 
 async function load() {
   if (!key) return showLogin();
-  const { businesses, waitlistCount, storage } = await api("/admin/overview");
+  const { businesses, waitlistCount, storage, shared } = await api("/admin/overview");
   $("storageWarn").hidden = !storage?.problem;
   if (storage?.problem) $("storageWarn").innerHTML = `<b>⚠️ Your data isn't being saved permanently.</b><br>${esc(storage.problem)}`;
+  $("sharedInfo").hidden = !shared;
+  if (shared) $("sharedInfo").innerHTML = `<div class="row between"><h3>Shared WhatsApp line</h3><span class="badge ${shared.agentReady ? "green" : "amber"}">${shared.agentReady ? "Agent ready" : "Agent not created yet"}</span></div>
+    <p><b>${esc(shared.number)}</b> answers for every business. Each business's link carries its code.</p>
+    <p class="small muted">One-time setup: in <b>ElevenLabs → WhatsApp</b>, set this number's agent to <code>${esc(shared.agentName)}</code>, turn <b>Enable messaging</b> on and <b>audio responses</b> off.${shared.agentReady ? "" : " The agent is created when the site starts with a working ElevenLabs API key; check Railway's logs for a line starting with [shared]."}</p>`;
   $("login").hidden = true; $("dash").hidden = false;
   const waiting = businesses.filter((b) => b.whatsappRequestedAt && !b.whatsappNumber);
   $("sBiz").textContent = businesses.length; $("sWaiting").textContent = waiting.length;

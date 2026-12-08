@@ -14,6 +14,7 @@ import * as paystack from "../paystack.js";
 import { forwardingCodes, forwardingSetup, normalizePhone } from "../phone.js";
 import { vapidKeys } from "../push.js";
 import { storageStatus } from "../storage.js";
+import { DEMO_CODE, SHARED_AGENT_NAME, sharedAgentId, sharedNumber } from "../shared-line.js";
 import { assignWhatsAppLine, requestWhatsAppLine, whatsappInfo, whatsappQrSvg } from "../whatsapp-line.js";
 import { FOUNDING_DISCOUNT_PERCENT, PLANS, usageFor } from "../plans.js";
 import { whatsappConfigured } from "../whatsapp.js";
@@ -97,9 +98,15 @@ apiRouter.get("/admin/overview", adminAuth, (_req, res) => {
       agentName: b.name ? `Pickam - ${b.name}` : "",
       whatsappNumber: b.whatsappNumber,
       whatsappRequestedAt: b.whatsappRequestedAt,
+      shareCode: b.shareCode,
       createdAt: b.createdAt,
     }));
-  res.json({ businesses, waitlistCount: db.waitlistCount(), storage: storageStatus() });
+  res.json({
+    businesses: businesses.filter((b) => b.shareCode !== DEMO_CODE),
+    waitlistCount: db.waitlistCount(),
+    storage: storageStatus(),
+    shared: sharedNumber() ? { number: sharedNumber(), agentName: SHARED_AGENT_NAME, agentReady: !!sharedAgentId() } : null,
+  });
 });
 
 /** Give a business its WhatsApp line (already connected to ElevenLabs by staff). */
